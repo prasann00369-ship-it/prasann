@@ -15,7 +15,7 @@ const T = {
     e_name:'Enter your full name',e_mobile:'Enter a valid 10-digit Indian mobile number',
     e_email:'Enter a valid email address',e_addr:'Enter your complete address (at least 10 characters)',
     e_consent:'Please tick the consent box',welcome:'Welcome to PRASANN',
-    tag:'Pure Taste ❤️ Pure Happiness',enter:'Enter Website',
+    tag:'Pure Taste ❤️ Pure Happiness',enter:'Enter Website',langLabel:'हिंदी',languageName:'Change language',
     search:'Search products…',cats:'Categories',prods:'Products',soon:'Coming Soon',
     nores:'No products found.',pphc:'Product photo coming soon',
     nopr:'Price coming soon',unavail:'Currently unavailable',add:'Add to cart',
@@ -66,7 +66,7 @@ const T = {
     e_name:'अपना पूरा नाम लिखें',e_mobile:'सही 10 अंकों का भारतीय मोबाइल नंबर लिखें',
     e_email:'सही ईमेल पता लिखें',e_addr:'पूरा पता लिखें (कम से कम 10 अक्षर)',
     e_consent:'कृपया सहमति बॉक्स पर टिक करें',welcome:'प्रसन्न में आपका स्वागत है',
-    tag:'Pure Taste ❤️ Pure Happiness',enter:'वेबसाइट खोलें',
+    tag:'Pure Taste ❤️ Pure Happiness',enter:'वेबसाइट खोलें',langLabel:'English',languageName:'भाषा बदलें',
     search:'उत्पाद खोजें…',cats:'श्रेणियाँ',prods:'उत्पाद',soon:'जल्द आ रहा है',
     nores:'कोई उत्पाद नहीं मिला।',pphc:'उत्पाद की फोटो जल्द आएगी',
     nopr:'कीमत जल्द बताई जाएगी',unavail:'अभी उपलब्ध नहीं',add:'कार्ट में जोड़ें',
@@ -209,14 +209,14 @@ function packUnitPrice(product, grams) {
 
 function buildMsg(u, items, note) {
   const lines = [
-    'PRASANN — Order Enquiry',
+    lang === 'hi' ? 'PRASANN — ऑर्डर पूछताछ' : 'PRASANN — Order Enquiry',
     '',
-    'Customer Name: ' + u.name,
-    'Mobile: ' + u.mobile,
-    'Email: ' + (u.email || '-'),
-    'Delivery Address: ' + u.addr,
+    (lang === 'hi' ? 'ग्राहक का नाम: ' : 'Customer Name: ') + u.name,
+    (lang === 'hi' ? 'मोबाइल: ' : 'Mobile: ') + u.mobile,
+    (lang === 'hi' ? 'ईमेल: ' : 'Email: ') + (u.email || '-'),
+    (lang === 'hi' ? 'डिलीवरी पता: ' : 'Delivery Address: ') + u.addr,
     '',
-    'Items:'
+    lang === 'hi' ? 'आइटम:' : 'Items:'
   ];
 
   let total = 0;
@@ -238,8 +238,8 @@ function buildMsg(u, items, note) {
       lines.push(
         '- ' + getProductName(p) +
         ' | ' + packLabel(item.g) +
-        ' | Qty ' + quantity +
-        ' | ' + money(unit) + ' each' +
+        ' | ' + (lang === 'hi' ? 'मात्रा ' : 'Qty ') + quantity +
+        ' | ' + money(unit) + (lang === 'hi' ? ' प्रति पैक' : ' each') +
         ' | ' + money(lineTotal)
       );
     } else {
@@ -247,23 +247,23 @@ function buildMsg(u, items, note) {
       lines.push(
         '- ' + getProductName(p) +
         ' | ' + packLabel(item.g) +
-        ' | Qty ' + quantity +
-        ' | Price not confirmed'
+        ' | ' + (lang === 'hi' ? 'मात्रा ' : 'Qty ') + quantity +
+        ' | ' + (lang === 'hi' ? 'कीमत की पुष्टि बाकी' : 'Price not confirmed')
       );
     }
   });
 
   if (!includedItems) {
-    lines.push('- No currently available items');
+    lines.push(lang === 'hi' ? '- अभी कोई उपलब्ध आइटम नहीं' : '- No currently available items');
     allPriced = false;
   }
 
   lines.push(
     '',
-    'Order Total: ' + (allPriced ? money(total) : 'Price not confirmed'),
-    'Customer Note: ' + (note || '-'),
+    (lang === 'hi' ? 'कुल राशि: ' : 'Order Total: ') + (allPriced ? money(total) : (lang === 'hi' ? 'कीमत की पुष्टि बाकी' : 'Price not confirmed')),
+    (lang === 'hi' ? 'ग्राहक का नोट: ' : 'Customer Note: ') + (note || '-'),
     '',
-    'Please confirm product prices, availability and delivery details.'
+    lang === 'hi' ? 'कृपया उत्पाद की कीमत, उपलब्धता और डिलीवरी की पुष्टि करें।' : 'Please confirm product prices, availability and delivery details.'
   );
 
   return lines.join('\n');
@@ -979,8 +979,17 @@ function applyLang() {
     el.placeholder = t(el.dataset.ph);
   });
 
-  const languageButton = $('#langBtn');
-  if (languageButton) languageButton.textContent = lang === 'en' ? 'हिंदी' : 'English';
+  const nextLanguageLabel = t('langLabel');
+  ['#langBtn', '#langBtn2'].forEach(selector => {
+    const button = $(selector);
+    if (!button) return;
+    button.textContent = nextLanguageLabel;
+    button.setAttribute('aria-label', t('languageName'));
+    button.setAttribute('title', t('languageName'));
+  });
+
+  const search = $('#q');
+  if (search) search.setAttribute('aria-label', t('search'));
 
   render();
 }
@@ -1219,7 +1228,7 @@ return;
   if ($('#wa')) {
     $('#wa').onclick = () => {
       if (!user || !cart.length) {
-        alert('Please register and add products to your cart.');
+        alert(t('checkoutBlocked'));
         return;
       }
 
@@ -1284,7 +1293,7 @@ return;
           if (!response.ok) throw new Error('Registration failed');
         } catch (error) {
           console.error('Registration error:', error);
-          $('#e-consent').textContent = 'Registration failed. Please try again.';
+          $('#e-consent').textContent = lang === 'hi' ? 'रजिस्ट्रेशन नहीं हुआ। कृपया फिर कोशिश करें।' : 'Registration failed. Please try again.';
           return;
         }
       }
