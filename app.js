@@ -25,6 +25,14 @@ const T = {
     contact:'Contact us',contactT:'Customer support',
     contactP:'Chat with us on WhatsApp: +91 8448047203',
     foot_p:'Privacy Policy',foot_t:'Terms of Use',
+    homeHero:'Every journey, a taste of PRASANN!',homeSub:'Your delicious companion on every journey.',
+    homeShopNow:'Shop Now',aboutTitle:'About PRASANN',aboutText:'PRASANN aims to add taste and happiness to your journeys and everyday moments. Make our snacks your companion on every journey.',
+    whyTitle:'Why PRASANN?',whyTaste:'❤️ Taste & Happiness',whyTasteText:'Enjoy delicious taste in every bite.',
+    whyTravel:'🧳 Your Travel Companion',whyTravelText:'Snacks for journeys and everyday moments.',
+    whyIdentity:'🌿 Our Identity',whyIdentityText:'PRASANN — Pure Taste, Pure Happiness.',
+    homeProductsTitle:'PRASANN Products',homeProductsText:'Explore snacks like Mathri and Spicy Kaju.',
+    viewAll:'View All Products',homeContactTitle:'Contact Us',homeContactText:'Chat with us on WhatsApp: +91 8448047203',
+    contactWhatsApp:'Contact on WhatsApp',noItems:'No items',watchVideo:'Watch product video',productDescription:'Product Description',
     hero:'Pure taste, made to make you happy.',heroS:'Explore PRASANN products.',
     kaju:'PRASANN Kaju Shape Snacks',kajuD:'Description coming soon.',
     blocked:'Checkout is unavailable until prices are confirmed.',
@@ -68,6 +76,14 @@ const T = {
     contact:'हमसे संपर्क करें',contactT:'ग्राहक सहायता',
     contactP:'WhatsApp पर बात करें: +91 8448047203',
     foot_p:'गोपनीयता नीति',foot_t:'उपयोग की शर्तें',
+    homeHero:'हर सफर में, स्वाद PRASANN का!',homeSub:'आपके हर सफर का स्वादिष्ट साथी।',
+    homeShopNow:'खरीदारी करें',aboutTitle:'हमारे बारे में',aboutText:'PRASANN का उद्देश्य आपके सफर और रोज़मर्रा के पलों में स्वाद और खुशी जोड़ना है। हमारे स्नैक्स को अपने सफर का साथी बनाएँ।',
+    whyTitle:'हमारी खासियत',whyTaste:'❤️ स्वाद और खुशी',whyTasteText:'हर निवाले में स्वाद का आनंद।',
+    whyTravel:'🧳 सफर का साथी',whyTravelText:'सफर और रोज़मर्रा के लिए स्नैक्स।',
+    whyIdentity:'🌿 हमारी पहचान',whyIdentityText:'PRASANN — Pure Taste, Pure Happiness.',
+    homeProductsTitle:'PRASANN के उत्पाद',homeProductsText:'Mathri और Spicy Kaju जैसे स्नैक्स देखें।',
+    viewAll:'सभी उत्पाद देखें',homeContactTitle:'हमसे संपर्क करें',homeContactText:'WhatsApp पर बात करें: +91 8448047203',
+    contactWhatsApp:'WhatsApp पर संपर्क करें',noItems:'कोई आइटम नहीं',watchVideo:'प्रोडक्ट वीडियो देखें',productDescription:'प्रोडक्ट का विवरण',
     hero:'शुद्ध स्वाद, आपकी खुशी के लिए।',heroS:'प्रसन्न के उत्पाद देखें।',
     kaju:'प्रसन्न काजू शेप स्नैक्स',kajuD:'विवरण जल्द आएगा।',
     blocked:'कीमत की पुष्टि होने तक चेकआउट उपलब्ध नहीं है।',
@@ -719,7 +735,7 @@ function renderCategories() {
         "
       >
         <b>${escapeHTML(CATN[lang][c])}</b>
-        ${has ? '' : `<span class="soon">No Items</span>`}
+        ${has ? '' : `<span class="soon">${escapeHTML(t('noItems'))}</span>`}
       </button>
     `;
   }).join('');
@@ -772,7 +788,7 @@ function renderProducts() {
           <a href="${escapeHTML(p.video_url)}"
              target="_blank"
              rel="noopener noreferrer">
-            ▶ Watch product video
+            ▶ ${escapeHTML(t('watchVideo'))}
           </a>
         </p>`
       : '';
@@ -808,7 +824,7 @@ function renderProducts() {
 
         <details class="product-description">
           <summary>
-            ${lang === 'hi' ? 'प्रोडक्ट का विवरण' : 'Product Description'}
+            ${escapeHTML(t('productDescription'))}
           </summary>
           <p>${escapeHTML(description)}</p>
         </details>
@@ -962,6 +978,9 @@ function applyLang() {
   document.querySelectorAll('[data-ph]').forEach(el => {
     el.placeholder = t(el.dataset.ph);
   });
+
+  const languageButton = $('#langBtn');
+  if (languageButton) languageButton.textContent = lang === 'en' ? 'हिंदी' : 'English';
 
   render();
 }
