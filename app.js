@@ -15,7 +15,7 @@ const T = {
     e_name:'Enter your full name',e_mobile:'Enter a valid 10-digit Indian mobile number',
     e_email:'Enter a valid email address',e_addr:'Enter your complete address (at least 10 characters)',
     e_consent:'Please tick the consent box',welcome:'Welcome to PRASANN',
-    tag:'Pure Taste ❤️ Pure Happiness',enter:'Enter Website',langLabel:'हिंदी',languageName:'Change language',
+    tag:'Pure Taste ❤️ Pure Happiness',enter:'Enter Website',langLabel:'हिंदी',languageName:'Change language',cartLabel:'Cart',storyCloseLabel:'Close story',storyPrevLabel:'Previous story',storyNextLabel:'Next story',storyMuteLabel:'Mute or unmute video',
     search:'Search products…',cats:'Categories',prods:'Products',soon:'Coming Soon',
     nores:'No products found.',pphc:'Product photo coming soon',
     nopr:'Price coming soon',unavail:'Currently unavailable',add:'Add to cart',
@@ -29,7 +29,7 @@ const T = {
     homeShopNow:'Shop Now',aboutTitle:'About PRASANN',aboutText:'PRASANN aims to add taste and happiness to your journeys and everyday moments. Make our snacks your companion on every journey.',
     whyTitle:'Why PRASANN?',whyTaste:'❤️ Taste & Happiness',whyTasteText:'Enjoy delicious taste in every bite.',
     whyTravel:'🧳 Your Travel Companion',whyTravelText:'Snacks for journeys and everyday moments.',
-    whyIdentity:'🌿 Our Identity',whyIdentityText:'PRASANN — Pure Taste, Pure Happiness.',
+    whyIdentity:'🌿 Our Identity',whyIdentityText:'PRASANN — Pure Taste ❤️ Pure Happiness',
     homeProductsTitle:'PRASANN Products',homeProductsText:'Explore snacks like Mathri and Spicy Kaju.',
     viewAll:'View All Products',homeContactTitle:'Contact Us',homeContactText:'Chat with us on WhatsApp: +91 8448047203',
     contactWhatsApp:'Contact on WhatsApp',noItems:'No items',watchVideo:'Watch product video',productDescription:'Product Description',
@@ -66,7 +66,7 @@ const T = {
     e_name:'अपना पूरा नाम लिखें',e_mobile:'सही 10 अंकों का भारतीय मोबाइल नंबर लिखें',
     e_email:'सही ईमेल पता लिखें',e_addr:'पूरा पता लिखें (कम से कम 10 अक्षर)',
     e_consent:'कृपया सहमति बॉक्स पर टिक करें',welcome:'प्रसन्न में आपका स्वागत है',
-    tag:'Pure Taste ❤️ Pure Happiness',enter:'वेबसाइट खोलें',langLabel:'English',languageName:'भाषा बदलें',
+    tag:'Pure Taste ❤️ Pure Happiness',enter:'वेबसाइट खोलें',langLabel:'English',languageName:'भाषा बदलें',cartLabel:'कार्ट',storyCloseLabel:'स्टोरी बंद करें',storyPrevLabel:'पिछली स्टोरी',storyNextLabel:'अगली स्टोरी',storyMuteLabel:'वीडियो की आवाज़ बंद या चालू करें',
     search:'उत्पाद खोजें…',cats:'श्रेणियाँ',prods:'उत्पाद',soon:'जल्द आ रहा है',
     nores:'कोई उत्पाद नहीं मिला।',pphc:'उत्पाद की फोटो जल्द आएगी',
     nopr:'कीमत जल्द बताई जाएगी',unavail:'अभी उपलब्ध नहीं',add:'कार्ट में जोड़ें',
@@ -80,7 +80,7 @@ const T = {
     homeShopNow:'खरीदारी करें',aboutTitle:'हमारे बारे में',aboutText:'PRASANN का उद्देश्य आपके सफर और रोज़मर्रा के पलों में स्वाद और खुशी जोड़ना है। हमारे स्नैक्स को अपने सफर का साथी बनाएँ।',
     whyTitle:'हमारी खासियत',whyTaste:'❤️ स्वाद और खुशी',whyTasteText:'हर निवाले में स्वाद का आनंद।',
     whyTravel:'🧳 सफर का साथी',whyTravelText:'सफर और रोज़मर्रा के लिए स्नैक्स।',
-    whyIdentity:'🌿 हमारी पहचान',whyIdentityText:'PRASANN — Pure Taste, Pure Happiness.',
+    whyIdentity:'🌿 हमारी पहचान',whyIdentityText:'PRASANN — Pure Taste ❤️ Pure Happiness',
     homeProductsTitle:'PRASANN के उत्पाद',homeProductsText:'Mathri और Spicy Kaju जैसे स्नैक्स देखें।',
     viewAll:'सभी उत्पाद देखें',homeContactTitle:'हमसे संपर्क करें',homeContactText:'WhatsApp पर बात करें: +91 8448047203',
     contactWhatsApp:'WhatsApp पर संपर्क करें',noItems:'कोई आइटम नहीं',watchVideo:'प्रोडक्ट वीडियो देखें',productDescription:'प्रोडक्ट का विवरण',
@@ -990,6 +990,16 @@ function applyLang() {
 
   const search = $('#q');
   if (search) search.setAttribute('aria-label', t('search'));
+  const cartButton = $('#cartBtn');
+  if (cartButton) cartButton.setAttribute('aria-label', t('cartLabel'));
+  const accessibleLabels = {
+    '#storyClose':'storyCloseLabel','#storyPrev':'storyPrevLabel',
+    '#storyNext':'storyNextLabel','#storyMute':'storyMuteLabel'
+  };
+  Object.entries(accessibleLabels).forEach(([selector,key]) => {
+    const element = $(selector);
+    if (element) element.setAttribute('aria-label', t(key));
+  });
 
   render();
 }
