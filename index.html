@@ -32,6 +32,9 @@ header{background:var(--g);color:#fff;display:flex;align-items:center;gap:.6rem;
 header img{height:48px;width:48px;object-fit:contain}
 header b{font-size:1.3rem;letter-spacing:.08em;flex:1}
 header input{max-width:260px;flex:1 1 140px;margin:0}
+.language-toggle{white-space:nowrap;flex:0 0 auto;font-weight:700;min-width:76px}
+header input{min-width:0}
+@media(max-width:420px){header{gap:.4rem;padding:.5rem .65rem}header b{font-size:1.05rem}.language-toggle{padding:.35rem .55rem;min-width:68px}header input{flex:1 1 100px;max-width:none}}
 .hb{background:transparent;color:#fff;border:1.5px solid #fff;border-radius:999px;padding:.4rem .9rem;min-height:40px}
 .hero{background:linear-gradient(135deg,var(--g),#145a30);color:#fff;text-align:center;padding:3rem 1rem}
 .hero h1{margin:0 0 .5rem;font-size:clamp(1.6rem,5vw,2.8rem)}
@@ -125,7 +128,7 @@ footer a{color:#ffd9bd;margin:0 .6rem}
 <span class="err" id="e-consent"></span>
 <p class="small"><a href="#" data-modal="pdesc" data-i="foot_p"></a></p>
 <button class="btn" data-i="register" type="submit"></button>
-<button type="button" class="hb" id="langBtn2" style="color:var(--g);border-color:var(--g)">हिंदी / English</button>
+<button type="button" class="hb language-toggle" id="langBtn2" aria-label="Change language" title="Change language" style="color:var(--g);border-color:var(--g)">हिंदी</button>
 </form>
 </div>
 
@@ -142,8 +145,8 @@ footer a{color:#ffd9bd;margin:0 .6rem}
 <header>
 <img src="logo.png" alt="PRASANN logo">
 <b>PRASANN</b>
-<input id="q" type="search" data-ph="search" aria-label="Search">
-<button class="hb" id="langBtn" type="button" aria-label="Change language">हिंदी</button>
+<input id="q" type="search" data-ph="search" aria-label="Search" autocomplete="off">
+<button class="hb language-toggle" id="langBtn" type="button" aria-label="Change language" title="Change language">हिंदी</button>
 <button class="hb" id="cartBtn" type="button" aria-label="Cart">🛒 <span id="cnt">0</span></button>
 </header>
 
@@ -255,8 +258,8 @@ footer a{color:#ffd9bd;margin:0 .6rem}
 </aside>
 
 <nav class="bottom-nav" aria-label="Main navigation">
-<button type="button" data-nav="home" class="active"><span class="nav-icon">⌂</span><span data-i="navHome">Home</span></button>
-<button type="button" data-nav="shop"><span class="nav-icon">🛍️</span><span data-i="navShop">Shop</span></button>
+<button type="button" data-nav="home" class="active"><span class="nav-icon" aria-hidden="true">⌂</span><span data-i="navHome">Home</span></button>
+<button type="button" data-nav="shop"><span class="nav-icon" aria-hidden="true">🛍️</span><span data-i="navShop">Shop</span></button>
 <button type="button" data-nav="cart"><span class="nav-icon">🛒</span><span data-i="navCart">Cart</span></button>
 <button type="button" data-nav="wishlist"><span class="nav-icon">♡</span><span data-i="navWishlist">Wishlist</span></button>
 <button type="button" data-nav="account"><span class="nav-icon">👤</span><span data-i="navAccount">Account</span></button>
