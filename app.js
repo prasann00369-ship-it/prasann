@@ -1122,7 +1122,7 @@ if (typeof document !== 'undefined') (function () {
         !Number.isInteger(payload.rating) || payload.rating < 1 || payload.rating > 5) return;
     submit.disabled = true;
     try {
-      const response = await fetch(CFG.SUPABASE_URL.replace(/\\/+$/, '') + '/rest/v1/product_reviews', {
+      const response = await fetch(CFG.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/product_reviews', {
         method:'POST',
         headers:{...supabaseHeaders(),'Content-Type':'application/json','Prefer':'return=minimal'},
         body:JSON.stringify(payload)
