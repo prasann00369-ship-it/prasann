@@ -413,26 +413,29 @@ function renderProductReviews(productId) {
       <p>${escapeHTML(r.review_text)}</p>
     </div>`).join('');
   return `
-    <div class="review-box">
-      <div class="review-summary"><b>${escapeHTML(t('ratingLabel'))}</b>
+    <details class="product-reviews">
+      <summary>
+        <b>${escapeHTML(t('writeReview'))}</b>
         <span class="premium-stars">${stars}</span>
         <span>${reviews.length ? avg.toFixed(1)+' / 5 · '+reviews.length : escapeHTML(t('noReviews'))}</span>
+      </summary>
+      <div class="review-box">
+        <div class="review-summary"><b>${escapeHTML(t('ratingLabel'))}</b></div>
+        ${entries}
+        <form class="review-form" data-review-form data-product-id="${escapeHTML(productId)}">
+          <label>${escapeHTML(t('reviewName'))}<input name="customer_name" maxlength="60" minlength="2" required></label>
+          <label>${escapeHTML(t('reviewRating'))}
+            <select name="rating" required>
+              <option value="5">★★★★★ — 5</option><option value="4">★★★★☆ — 4</option>
+              <option value="3">★★★☆☆ — 3</option><option value="2">★★☆☆☆ — 2</option><option value="1">★☆☆☆☆ — 1</option>
+            </select>
+          </label>
+          <label>${escapeHTML(t('reviewText'))}<textarea name="review_text" rows="2" minlength="5" maxlength="600" required></textarea></label>
+          <button class="btn" type="submit">${escapeHTML(t('submitReview'))}</button>
+          <p class="small" data-review-message aria-live="polite"></p>
+        </form>
       </div>
-      ${entries}
-      <form class="review-form" data-review-form data-product-id="${escapeHTML(productId)}">
-        <b>${escapeHTML(t('writeReview'))}</b>
-        <label>${escapeHTML(t('reviewName'))}<input name="customer_name" maxlength="60" minlength="2" required></label>
-        <label>${escapeHTML(t('reviewRating'))}
-          <select name="rating" required>
-            <option value="5">★★★★★ — 5</option><option value="4">★★★★☆ — 4</option>
-            <option value="3">★★★☆☆ — 3</option><option value="2">★★☆☆☆ — 2</option><option value="1">★☆☆☆☆ — 1</option>
-          </select>
-        </label>
-        <label>${escapeHTML(t('reviewText'))}<textarea name="review_text" rows="2" minlength="5" maxlength="600" required></textarea></label>
-        <button class="btn" type="submit">${escapeHTML(t('submitReview'))}</button>
-        <p class="small" data-review-message aria-live="polite"></p>
-      </form>
-    </div>`;
+    </details>`;
 }
 async function loadProducts() {
   try {
@@ -860,7 +863,6 @@ function renderProducts() {
         </details>
 
         ${video}
-        ${renderProductReviews(p.id)}
         ${packControl}
 
         <button
@@ -879,6 +881,8 @@ function renderProducts() {
         >
           ${escapeHTML(saved ? t('removeWish') : t('addWish'))}
         </button>
+
+        ${renderProductReviews(p.id)}
       </article>
     `;
   }).join('');
