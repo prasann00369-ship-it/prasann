@@ -438,7 +438,8 @@ async function loadProducts() {
   try {
     const rows = await supabaseGet('products', 'select=*&order=created_at.desc');
 
-    PRODUCTS = rows.map(normalizeProduct).filter(p => p.id && p.available);\n    await loadProductReviews();
+    PRODUCTS = rows.map(normalizeProduct).filter(p => p.id && p.available);
+    await loadProductReviews();
 
     // Cart में पुराने हटाए गए products और invalid packs को न रखें।
     const validCart = cart.filter(item => {
