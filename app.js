@@ -511,7 +511,11 @@ function ensureStoriesSection() {
       '<div id="storiesList" class="stories-list"></div>';
   }
 
-  if (section.parentNode !== home) {
+  // Keep the swipeable PRASANN media row near the top of Home, just after the hero.
+  const hero = home.querySelector('.hero');
+  if (hero && section.previousElementSibling !== hero) {
+    hero.insertAdjacentElement('afterend', section);
+  } else if (!hero && section.parentNode !== home) {
     home.appendChild(section);
   }
 
