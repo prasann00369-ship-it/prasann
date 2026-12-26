@@ -3,6 +3,7 @@ const CATS = ['snacks', 'indian', 'south', 'fast', 'sweets'];
 
 let PRODUCTS = [];
 let STORIES = [];
+let PRODUCT_REVIEWS = [];
 
 const T = {
   en: {
@@ -47,7 +48,7 @@ const T = {
     registered:'Registration complete.',
     stories:'PRASANN Stories',loadError:'Unable to load products. Please try again later.',
     noStories:'No stories available right now.',refresh:'Refresh products',
-    heroTitle:'A tasty companion for every journey.',heroSub:'A delicious companion for your everyday moments.',shopNow:'Shop Now',aboutTitle:'About PRASANN',aboutText:'PRASANN aims to add taste and happiness to your journeys and everyday moments. Take our snacks along as your travel companion.',whyTitle:'Why PRASANN?',feature1Title:'❤️ Taste and Happiness',feature1Text:'Enjoy the taste in every bite.',feature2Title:'🧳 A Companion for Every Journey',feature2Text:'Snacks for travel and everyday moments.',feature3Title:'🌿 Our Identity',feature3Text:'PRASANN — Pure Taste, Pure Happiness.',productsTitle:'PRASANN Products',productsText:'Explore snacks such as Mathri and Spicy Kaju.',allProducts:'View All Products',contactTitle:'Contact Us',contactNumber:'Chat with us on WhatsApp: +91 8448047203',whatsappLink:'Contact on WhatsApp'
+    heroTitle:'A tasty companion for every journey.',heroSub:'A delicious companion for your everyday moments.',shopNow:'Shop Now',aboutTitle:'About PRASANN',aboutText:'PRASANN aims to add taste and happiness to your journeys and everyday moments. Take our snacks along as your travel companion.',whyTitle:'Why PRASANN?',feature1Title:'❤️ Taste and Happiness',feature1Text:'Enjoy the taste in every bite.',feature2Title:'🧳 A Companion for Every Journey',feature2Text:'Snacks for travel and everyday moments.',feature3Title:'🌿 Our Identity',feature3Text:'PRASANN — Pure Taste, Pure Happiness.',productsTitle:'PRASANN Products',productsText:'Explore snacks such as Mathri and Spicy Kaju.',allProducts:'View All Products',contactTitle:'Contact Us',contactNumber:'Chat with us on WhatsApp: +91 8448047203',whatsappLink:'Contact on WhatsApp',ratingLabel:'Customer reviews',writeReview:'Write a review',reviewName:'Your name',reviewRating:'Your rating',reviewText:'Your review',submitReview:'Submit review',noReviews:'No reviews yet. Be the first to review!',reviewPending:'Thanks! Your review is waiting for approval.',reviewError:'Could not submit your review. Please try again.'
   },
   hi: {
     reg_t:'जारी रखने के लिए रजिस्टर करें',reg_s:'कृपया अपनी जानकारी दें ताकि हम आपकी सेवा कर सकें।',
@@ -91,7 +92,7 @@ const T = {
     registered:'रजिस्ट्रेशन पूरा हुआ।',
     stories:'प्रसन्न स्टोरीज़',loadError:'उत्पाद लोड नहीं हो पाए। कृपया बाद में दोबारा प्रयास करें।',
     noStories:'अभी कोई स्टोरी उपलब्ध नहीं है।',refresh:'उत्पाद दोबारा लोड करें',
-    heroTitle:'हर सफर में, स्वाद PRASANN का!',heroSub:'आपके हर सफर का स्वादिष्ट साथी।',shopNow:'खरीदारी करें',aboutTitle:'हमारे बारे में | About PRASANN',aboutText:'PRASANN का उद्देश्य आपके सफर और रोज़मर्रा के पलों में स्वाद और खुशी जोड़ना है। हमारे स्नैक्स को अपने सफर का साथी बनाएँ।',whyTitle:'हमारी खासियत | Why PRASANN?',feature1Title:'❤️ स्वाद और खुशी',feature1Text:'हर निवाले में स्वाद का आनंद।',feature2Title:'🧳 सफर का साथी',feature2Text:'सफर और रोज़मर्रा के लिए स्नैक्स।',feature3Title:'🌿 हमारी पहचान',feature3Text:'PRASANN — Pure Taste, Pure Happiness.',productsTitle:'PRASANN के उत्पाद',productsText:'Mathri और Spicy Kaju जैसे स्नैक्स देखें।',allProducts:'सभी उत्पाद देखें',contactTitle:'हमसे संपर्क करें',contactNumber:'WhatsApp पर बात करें: +91 8448047203',whatsappLink:'WhatsApp पर संपर्क करें',lang:'English'
+    heroTitle:'हर सफर में, स्वाद PRASANN का!',heroSub:'आपके हर सफर का स्वादिष्ट साथी।',shopNow:'खरीदारी करें',aboutTitle:'हमारे बारे में | About PRASANN',aboutText:'PRASANN का उद्देश्य आपके सफर और रोज़मर्रा के पलों में स्वाद और खुशी जोड़ना है। हमारे स्नैक्स को अपने सफर का साथी बनाएँ।',whyTitle:'हमारी खासियत | Why PRASANN?',feature1Title:'❤️ स्वाद और खुशी',feature1Text:'हर निवाले में स्वाद का आनंद।',feature2Title:'🧳 सफर का साथी',feature2Text:'सफर और रोज़मर्रा के लिए स्नैक्स।',feature3Title:'🌿 हमारी पहचान',feature3Text:'PRASANN — Pure Taste, Pure Happiness.',productsTitle:'PRASANN के उत्पाद',productsText:'Mathri और Spicy Kaju जैसे स्नैक्स देखें।',allProducts:'सभी उत्पाद देखें',contactTitle:'हमसे संपर्क करें',contactNumber:'WhatsApp पर बात करें: +91 8448047203',whatsappLink:'WhatsApp पर संपर्क करें',lang:'English',ratingLabel:'ग्राहकों की राय',writeReview:'अपनी राय दें',reviewName:'आपका नाम',reviewRating:'आपकी रेटिंग',reviewText:'अपना अनुभव लिखें',submitReview:'रिव्यू भेजें',noReviews:'अभी कोई रिव्यू नहीं है। पहला रिव्यू आप दें!',reviewPending:'धन्यवाद! आपका रिव्यू जाँच के बाद दिखेगा।',reviewError:'रिव्यू भेजा नहीं जा सका। दोबारा कोशिश करें।'
   }
 };
 
@@ -391,11 +392,53 @@ function normalizeProduct(row) {
   };
 }
 
+async function loadProductReviews() {
+  try {
+    PRODUCT_REVIEWS = await supabaseGet(
+      'product_reviews',
+      'select=product_id,customer_name,rating,review_text,created_at&status=eq.approved&order=created_at.desc'
+    );
+  } catch (error) {
+    console.warn('PRASANN reviews could not be loaded:', error);
+    PRODUCT_REVIEWS = [];
+  }
+}
+function renderProductReviews(productId) {
+  const reviews = PRODUCT_REVIEWS.filter(r => String(r.product_id) === String(productId));
+  const avg = reviews.length ? reviews.reduce((sum,r)=>sum+Number(r.rating||0),0)/reviews.length : 0;
+  const stars = avg ? '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg)) : '☆☆☆☆☆';
+  const entries = reviews.slice(0,3).map(r => `
+    <div class="review-entry">
+      <div><b>${escapeHTML(r.customer_name)}</b> <span class="premium-stars">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span></div>
+      <p>${escapeHTML(r.review_text)}</p>
+    </div>`).join('');
+  return `
+    <div class="review-box">
+      <div class="review-summary"><b>${escapeHTML(t('ratingLabel'))}</b>
+        <span class="premium-stars">${stars}</span>
+        <span>${reviews.length ? avg.toFixed(1)+' / 5 · '+reviews.length : escapeHTML(t('noReviews'))}</span>
+      </div>
+      ${entries}
+      <form class="review-form" data-review-form data-product-id="${escapeHTML(productId)}">
+        <b>${escapeHTML(t('writeReview'))}</b>
+        <label>${escapeHTML(t('reviewName'))}<input name="customer_name" maxlength="60" minlength="2" required></label>
+        <label>${escapeHTML(t('reviewRating'))}
+          <select name="rating" required>
+            <option value="5">★★★★★ — 5</option><option value="4">★★★★☆ — 4</option>
+            <option value="3">★★★☆☆ — 3</option><option value="2">★★☆☆☆ — 2</option><option value="1">★☆☆☆☆ — 1</option>
+          </select>
+        </label>
+        <label>${escapeHTML(t('reviewText'))}<textarea name="review_text" rows="2" minlength="5" maxlength="600" required></textarea></label>
+        <button class="btn" type="submit">${escapeHTML(t('submitReview'))}</button>
+        <p class="small" data-review-message aria-live="polite"></p>
+      </form>
+    </div>`;
+}
 async function loadProducts() {
   try {
     const rows = await supabaseGet('products', 'select=*&order=created_at.desc');
 
-    PRODUCTS = rows.map(normalizeProduct).filter(p => p.id && p.available);
+    PRODUCTS = rows.map(normalizeProduct).filter(p => p.id && p.available);\n    await loadProductReviews();
 
     // Cart में पुराने हटाए गए products और invalid packs को न रखें।
     const validCart = cart.filter(item => {
@@ -1060,6 +1103,38 @@ if (typeof module !== 'undefined') {
 if (typeof document !== 'undefined') (function () {
   const configured = supabaseReady();
 
+  document.addEventListener('submit', async event => {
+    const form = event.target.closest('[data-review-form]');
+    if (!form) return;
+    event.preventDefault();
+    const message = form.querySelector('[data-review-message]');
+    const submit = form.querySelector('button[type="submit"]');
+    const payload = {
+      product_id: form.dataset.productId,
+      customer_name: form.elements.customer_name.value.trim(),
+      rating: Number(form.elements.rating.value),
+      review_text: form.elements.review_text.value.trim(),
+      status: 'pending'
+    };
+    if (payload.customer_name.length < 2 || payload.review_text.length < 5 ||
+        !Number.isInteger(payload.rating) || payload.rating < 1 || payload.rating > 5) return;
+    submit.disabled = true;
+    try {
+      const response = await fetch(CFG.SUPABASE_URL.replace(/\\/+$/, '') + '/rest/v1/product_reviews', {
+        method:'POST',
+        headers:{...supabaseHeaders(),'Content-Type':'application/json','Prefer':'return=minimal'},
+        body:JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error(await response.text());
+      message.textContent = t('reviewPending');
+      form.reset();
+      submit.disabled = false;
+    } catch (error) {
+      console.error('Review submit error:', error);
+      message.textContent = t('reviewError');
+      submit.disabled = false;
+    }
+  });
   document.addEventListener('click', event => {
     const target = event.target;
     if (!(target instanceof Element)) return;
