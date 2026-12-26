@@ -17,7 +17,7 @@ const T = {
     e_email:'Enter a valid email address',e_addr:'Enter your complete address (at least 10 characters)',
     e_consent:'Please tick the consent box',welcome:'Welcome to PRASANN',
     tag:'Pure Taste ❤️ Pure Happiness',enter:'Enter Website',
-    search:'Search products…',cats:'Categories',prods:'Products',soon:'Coming Soon',
+    search:'Search products…',cats:'Explore Categories',prods:'Our Collection',shopHeading:'Discover your favourites',shopSubheading:'Thoughtfully selected flavours for every moment.',swipeHint:'Swipe to explore',recommended:'CURATED FOR YOU',soon:'Coming Soon',
     nores:'No products found.',pphc:'Product photo coming soon',
     nopr:'Price coming soon',unavail:'Currently unavailable',add:'Add to cart',
     pack:'Pack size',cart:'Your cart',empty:'Your cart is empty.',
@@ -61,7 +61,7 @@ const T = {
     e_email:'सही ईमेल पता लिखें',e_addr:'पूरा पता लिखें (कम से कम 10 अक्षर)',
     e_consent:'कृपया सहमति बॉक्स पर टिक करें',welcome:'प्रसन्न में आपका स्वागत है',
     tag:'Pure Taste ❤️ Pure Happiness',enter:'वेबसाइट खोलें',
-    search:'उत्पाद खोजें…',cats:'श्रेणियाँ',prods:'उत्पाद',soon:'जल्द आ रहा है',
+    search:'उत्पाद खोजें…',cats:'श्रेणियाँ देखें',prods:'हमारा कलेक्शन',shopHeading:'अपने पसंदीदा स्वाद चुनें',shopSubheading:'हर पल के लिए चुने हुए स्वाद।',swipeHint:'देखने के लिए स्वाइप करें',recommended:'आपके लिए चुने गए',soon:'जल्द आ रहा है',
     nores:'कोई उत्पाद नहीं मिला।',pphc:'उत्पाद की फोटो जल्द आएगी',
     nopr:'कीमत जल्द बताई जाएगी',unavail:'अभी उपलब्ध नहीं',add:'कार्ट में जोड़ें',
     pack:'पैक साइज़',cart:'आपका कार्ट',empty:'आपका कार्ट खाली है।',
@@ -97,9 +97,10 @@ const T = {
 };
 
 const CATN = {
-  en:{snacks:'Snacks',indian:'Indian Meals',south:'South Indian Meals',fast:'Fast Food',sweets:'Sweets'},
-  hi:{snacks:'स्नैक्स',indian:'भारतीय भोजन',south:'दक्षिण भारतीय भोजन',fast:'फास्ट फूड',sweets:'मिठाई'}
+  en:{snacks:'Snacks',indian:'Indian Food',south:'South Indian',fast:'Chinese Food',sweets:'Sweets'},
+  hi:{snacks:'स्नैक्स',indian:'भारतीय खाना',south:'साउथ इंडियन',fast:'चाइनीज़ खाना',sweets:'मिठाइयाँ'}
 };
+const CATMARK = {all:'ALL',snacks:'SN',indian:'IN',south:'SI',fast:'CH',sweets:'SW'};
 
 let lang = 'en';
 let selectedCategory = null;
@@ -751,33 +752,21 @@ function renderCategories() {
   const box = $('#cats');
   if (!box) return;
 
-  box.innerHTML = CATS.map(c => {
-    const has = PRODUCTS.some(p => p.cat === c);
-    const active = selectedCategory === c;
-
+  const categories = ['all', ...CATS];
+  box.innerHTML = categories.map(c => {
+    const active = c === 'all' ? selectedCategory === null : selectedCategory === c;
+    const label = c === 'all'
+      ? (lang === 'hi' ? 'सभी' : 'All')
+      : CATN[lang][c];
+    const mark = CATMARK[c] || '';
     return `
-      <button
-        type="button"
-        class="cat"
-        data-category="${c}"
-        aria-pressed="${active}"
-        style="
-          cursor:pointer;
-          width:100%;
-          font:inherit;
-          color:var(--tx);
-          border:2px solid ${active ? 'var(--o)' : '#e3dcc7'};
-          background:${active ? '#fff0e3' : '#fff'};
-          box-shadow:${active ? '0 0 0 2px #ff6b0a33' : 'none'};
-        "
-      >
-        <b>${escapeHTML(CATN[lang][c])}</b>
-        ${has ? '' : `<span class="soon">No Items</span>`}
-      </button>
-    `;
+      <button type="button" class="category-tile" data-category="${c}"
+        aria-pressed="${active}" aria-label="${escapeHTML(label)}">
+        <span class="category-mark">${mark}</span>
+        <span>${escapeHTML(label)}</span>
+      </button>`;
   }).join('');
 }
-
 function renderProducts() {
   const box = $('#prods');
   if (!box) return;
@@ -799,6 +788,9 @@ function renderProducts() {
 
     return matchesCategory && matchesSearch;
   });
+
+  const count = $('#productCount');
+  if (count) count.textContent = list.length + (lang === 'hi' ? ' उत्पाद' : ' items');
 
   if (!list.length) {
     box.innerHTML = `<p>${escapeHTML(t('nores'))}</p>`;
@@ -1152,23 +1144,17 @@ const categoryButton = target.closest('[data-category]');
 
 if (categoryButton) {
   const category = categoryButton.dataset.category;
-
-  selectedCategory =
-    selectedCategory === category ? null : category;
+  selectedCategory = category === 'all' ? null : category;
 
   renderCategories();
   renderProducts();
 
   const productSection = $('#prods');
   if (productSection) {
-    productSection.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
+    productSection.scrollIntoView({behavior:'smooth',block:'start'});
   }
-
   return;
-        }
+}
     const nav = target.closest('[data-nav]');
     if (nav) {
       const dest = nav.dataset.nav;
