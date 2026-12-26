@@ -246,48 +246,66 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 }
 
 
+
 /* PRASANN luxury shop panel inspired by the reference layout */
 #shopPage{background:#f8f6f0;min-height:70vh}
 #shopPage .shop-shell{max-width:1180px;padding:0 0 36px}
-.shop-intro{padding:27px clamp(16px,4vw,34px) 24px;background:linear-gradient(118deg,#1c3827,#31583b);color:#fff}
-.shop-kicker{margin:0 0 7px!important;color:#c9a56e!important;font-size:.66rem!important;letter-spacing:.2em!important;font-weight:700}
-.shop-intro h1{margin:0;font:400 clamp(1.55rem,4vw,2.35rem)/1.18 Georgia,'Times New Roman',serif;color:#fff;letter-spacing:.01em}
-.shop-intro>p:last-child{margin:8px 0 0;color:#e6e0d4;font-size:.82rem;letter-spacing:.02em}
-.shop-category-heading{display:flex;align-items:center;justify-content:space-between;padding:23px 16px 8px}
-.shop-category-heading h2,.shop-products-heading h2{margin:0;font:500 1.18rem Georgia,'Times New Roman',serif;color:#243b2b}
-.shop-category-heading>span{font-size:.7rem;color:#89877d;letter-spacing:.04em}
-#cats.category-rail{display:flex;flex-flow:row nowrap;gap:0;overflow-x:auto;overflow-y:hidden;padding:8px 12px 0;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-bottom:1px solid #e9e4d9}
+.shop-banner{position:relative;overflow:hidden;background:#1c3827}
+.shop-banner-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+.shop-banner-track::-webkit-scrollbar{display:none}
+.shop-banner-slide{position:relative;isolation:isolate;flex:0 0 100%;min-height:205px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;padding:25px clamp(18px,5vw,54px);scroll-snap-align:start;color:#fff}
+.banner-one{background:radial-gradient(ellipse at 82% 40%,#61764b 0%,transparent 34%),linear-gradient(112deg,#193a28,#31583b 64%,#1d3b2a)}
+.banner-two{background:radial-gradient(ellipse at 83% 28%,#9a7549 0%,transparent 34%),linear-gradient(112deg,#3c2b25,#70513a 62%,#342920)}
+.banner-three{background:radial-gradient(ellipse at 83% 35%,#68734d 0%,transparent 34%),linear-gradient(112deg,#243b35,#52614b 65%,#253a31)}
+.banner-copy{position:relative;z-index:2;max-width:72%}
+.shop-kicker{margin:0 0 8px!important;color:#d2b17d!important;font-size:.62rem!important;letter-spacing:.2em!important;font-weight:700}
+.shop-banner-slide h1{margin:0;font:400 clamp(1.55rem,4.5vw,2.55rem)/1.12 Georgia,'Times New Roman',serif;color:#fff;letter-spacing:.005em}
+.shop-banner-slide .banner-copy>p:not(.shop-kicker){margin:9px 0 13px;color:#eee7dc;font-size:.8rem;line-height:1.5}
+.banner-link{display:inline-flex;align-items:center;gap:14px;color:#f3d9ad;text-decoration:none;font-size:.62rem;font-weight:700;letter-spacing:.13em;border-bottom:1px solid #c9a56e;padding:0 0 5px}
+.banner-art{position:absolute;right:5%;top:50%;width:clamp(120px,27vw,245px);height:clamp(120px,27vw,245px);transform:translateY(-50%);opacity:.85}
+.art-orbit{position:absolute;inset:8%;border:1px solid #d2b17d88;border-radius:50%;transform:rotate(-25deg) scaleY(.65)}
+.orbit-two{inset:19%;transform:rotate(42deg) scaleY(.7);border-color:#f1e3c366}
+.art-seal{position:absolute;inset:29%;display:grid;place-items:center;border:1px solid #d7bd8c;border-radius:50%;font:italic 3rem Georgia,serif;color:#e4c58f;background:#ffffff0b;box-shadow:0 0 35px #e7d3a322}
+.art-leaf{position:absolute;right:10%;top:7%;font-size:2rem;color:#e4c58f}
+.banner-dots{position:absolute;left:clamp(18px,5vw,54px);bottom:10px;display:flex;gap:7px;z-index:3}
+.banner-dots button{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:#ffffff70}
+.banner-dots button.active{width:19px;border-radius:5px;background:#e3c18d}
+.shop-category-heading{display:flex;align-items:center;justify-content:space-between;padding:22px 16px 7px}
+.shop-category-heading h2,.shop-products-heading h2{margin:0;font:500 1.12rem Georgia,'Times New Roman',serif;color:#243b2b}
+.shop-category-heading>span{font-size:.68rem;color:#89877d;letter-spacing:.04em}
+#cats.category-rail{display:flex;flex-flow:row nowrap;gap:0;overflow-x:auto;overflow-y:hidden;padding:7px 10px 0;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-bottom:1px solid #e9e4d9}
 #cats.category-rail::-webkit-scrollbar{display:none}
-#cats .category-tile{flex:0 0 92px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 5px 12px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#55594f;font:500 .75rem system-ui,sans-serif;white-space:normal;scroll-snap-align:start}
+#cats .category-tile{flex:0 0 92px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:7px 5px 11px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#55594f;font:500 .72rem system-ui,sans-serif;white-space:normal;scroll-snap-align:start}
 #cats .category-tile[aria-pressed="true"]{color:#1e432b;border-bottom-color:#bd8746;background:transparent;box-shadow:none}
-#cats .category-mark{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#eee9dc;color:#294632;font:500 .78rem Georgia,serif;border:1px solid #e4ddce;letter-spacing:.05em}
+#cats .category-mark{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:#eee9dc;color:#294632;font:500 .72rem Georgia,serif;border:1px solid #e4ddce;letter-spacing:.05em}
 #cats .category-tile[aria-pressed="true"] .category-mark{background:#e4eadf;border-color:#b8c6b4}
-#cats .category-tile small{font-size:.58rem;color:#a18d6c;letter-spacing:.04em}
-.shop-products-heading{display:flex;align-items:end;justify-content:space-between;padding:25px 16px 13px}
-.shop-products-heading .shop-kicker{margin-bottom:5px!important}
-.shop-count{font-size:.72rem;color:#89877d}
-#prods.product-grid{padding:0 12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-#prods .card{min-width:0;padding:9px;border-radius:9px;background:#fff;border:1px solid #eae5db;box-shadow:0 3px 13px #1d35200a}
-#prods .card img,#prods .card .ph{height:132px!important;border-radius:6px!important}
-#prods .card h3{font-size:1rem;margin:9px 0 5px;line-height:1.25}
+.shop-products-heading{display:flex;align-items:end;justify-content:space-between;padding:22px 14px 11px}
+.shop-products-heading .shop-kicker{margin-bottom:4px!important}
+.shop-count{font-size:.7rem;color:#89877d}
+#prods.product-grid{padding:0 10px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#prods .card{min-width:0;padding:8px;border-radius:8px;background:#fff;border:1px solid #eae5db;box-shadow:0 3px 13px #1d35200a}
+#prods .card img,#prods .card .ph{height:128px!important;border-radius:5px!important}
+#prods .card h3{font-size:.96rem;margin:8px 0 5px;line-height:1.25}
 #prods .card .product-description{margin:5px 0;padding:7px 0}
-#prods .card .product-description summary{font-size:.76rem}
-#prods .card label{font-size:.74rem;margin:7px 0}
-#prods .card select{font-size:.76rem;padding:7px 6px}
-#prods .card .btn{font-size:.75rem;padding:8px 7px}
-#prods .wish-btn{font-size:.7rem;padding:7px 5px}
-#prods .product-reviews>summary{font-size:.72rem;gap:4px}
+#prods .card .product-description summary{font-size:.74rem}
+#prods .card label{font-size:.72rem;margin:7px 0}
+#prods .card select{font-size:.74rem;padding:7px 6px}
+#prods .card .btn{font-size:.73rem;padding:8px 7px}
+#prods .wish-btn{font-size:.68rem;padding:7px 5px}
+#prods .product-reviews>summary{font-size:.7rem;gap:4px}
 @media(min-width:680px){
- #prods.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 18px}
- #prods .card img,#prods .card .ph{height:165px!important}
+ #prods.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:0 18px}
+ #prods .card img,#prods .card .ph{height:160px!important}
  #cats .category-tile{flex-basis:112px}
- .shop-intro{padding:34px clamp(22px,5vw,54px)}
+ .shop-banner-slide{min-height:250px}
 }
 @media(max-width:370px){
  #prods.product-grid{gap:8px;padding:0 9px}
  #prods .card{padding:7px}
- #prods .card img,#prods .card .ph{height:112px!important}
+ #prods .card img,#prods .card .ph{height:110px!important}
  #cats .category-tile{flex-basis:84px}
+ .shop-banner-slide{min-height:190px}
+ .banner-copy{max-width:78%}
 }
 
 </style>
@@ -387,10 +405,26 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 
 <div id="shopPage" hidden>
   <section id="shopSection" class="shop-shell">
-    <div class="shop-intro">
-      <p class="shop-kicker">PRASANN COLLECTION</p>
-      <h1 data-i="shopHeading">Discover your favourites</h1>
-      <p data-i="shopSubheading">Thoughtfully selected flavours for every moment.</p>
+    <div class="shop-banner" aria-label="PRASANN featured banners">
+      <div class="shop-banner-track" id="shopBannerTrack">
+        <article class="shop-banner-slide banner-one">
+          <div class="banner-copy"><p class="shop-kicker">PRASANN COLLECTION</p><h1>Pure Taste ❤️<br>Pure Happiness</h1><p>Everyday moments, made more delightful.</p><a href="#prods" class="banner-link">EXPLORE THE COLLECTION <span>↗</span></a></div>
+          <div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-seal">P</span><span class="art-leaf">✦</span></div>
+        </article>
+        <article class="shop-banner-slide banner-two">
+          <div class="banner-copy"><p class="shop-kicker">MADE FOR YOUR MOMENTS</p><h1>हर सफर का<br>साथी</h1><p>A little taste of happiness, wherever life takes you.</p><a href="#prods" class="banner-link">DISCOVER PRASANN <span>↗</span></a></div>
+          <div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-seal">P</span><span class="art-leaf">✧</span></div>
+        </article>
+        <article class="shop-banner-slide banner-three">
+          <div class="banner-copy"><p class="shop-kicker">A TASTE TO REMEMBER</p><h1>Thoughtful taste.<br>Beautiful moments.</h1><p>Explore the PRASANN range of snacks and favourites.</p><a href="#prods" class="banner-link">SHOP PRASANN <span>↗</span></a></div>
+          <div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-seal">P</span><span class="art-leaf">✦</span></div>
+        </article>
+      </div>
+      <div class="banner-dots" id="shopBannerDots" aria-label="Choose banner">
+        <button type="button" class="active" data-banner-dot="0" aria-label="Banner 1"></button>
+        <button type="button" data-banner-dot="1" aria-label="Banner 2"></button>
+        <button type="button" data-banner-dot="2" aria-label="Banner 3"></button>
+      </div>
     </div>
     <div class="shop-category-heading">
       <h2 data-i="cats">Explore Categories</h2>
