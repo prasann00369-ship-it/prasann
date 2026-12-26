@@ -46,7 +46,8 @@ const T = {
     profileError:'Please check your name, mobile, email and address.',
     registered:'Registration complete.',
     stories:'PRASANN Stories',loadError:'Unable to load products. Please try again later.',
-    noStories:'No stories available right now.',refresh:'Refresh products'
+    noStories:'No stories available right now.',refresh:'Refresh products',
+    heroTitle:'A tasty companion for every journey.',heroSub:'A delicious companion for your everyday moments.',shopNow:'Shop Now',aboutTitle:'About PRASANN',aboutText:'PRASANN aims to add taste and happiness to your journeys and everyday moments. Take our snacks along as your travel companion.',whyTitle:'Why PRASANN?',feature1Title:'❤️ Taste and Happiness',feature1Text:'Enjoy the taste in every bite.',feature2Title:'🧳 A Companion for Every Journey',feature2Text:'Snacks for travel and everyday moments.',feature3Title:'🌿 Our Identity',feature3Text:'PRASANN — Pure Taste, Pure Happiness.',productsTitle:'PRASANN Products',productsText:'Explore snacks such as Mathri and Spicy Kaju.',allProducts:'View All Products',contactTitle:'Contact Us',contactNumber:'Chat with us on WhatsApp: +91 8448047203'
   },
   hi: {
     reg_t:'जारी रखने के लिए रजिस्टर करें',reg_s:'कृपया अपनी जानकारी दें ताकि हम आपकी सेवा कर सकें।',
@@ -89,7 +90,8 @@ const T = {
     profileError:'नाम, मोबाइल, ईमेल और पता जाँचें।',
     registered:'रजिस्ट्रेशन पूरा हुआ।',
     stories:'प्रसन्न स्टोरीज़',loadError:'उत्पाद लोड नहीं हो पाए। कृपया बाद में दोबारा प्रयास करें।',
-    noStories:'अभी कोई स्टोरी उपलब्ध नहीं है।',refresh:'उत्पाद दोबारा लोड करें'
+    noStories:'अभी कोई स्टोरी उपलब्ध नहीं है।',refresh:'उत्पाद दोबारा लोड करें',
+    heroTitle:'हर सफर में, स्वाद PRASANN का!',heroSub:'आपके हर सफर का स्वादिष्ट साथी।',shopNow:'खरीदारी करें',aboutTitle:'हमारे बारे में | About PRASANN',aboutText:'PRASANN का उद्देश्य आपके सफर और रोज़मर्रा के पलों में स्वाद और खुशी जोड़ना है। हमारे स्नैक्स को अपने सफर का साथी बनाएँ।',whyTitle:'हमारी खासियत | Why PRASANN?',feature1Title:'❤️ स्वाद और खुशी',feature1Text:'हर निवाले में स्वाद का आनंद।',feature2Title:'🧳 सफर का साथी',feature2Text:'सफर और रोज़मर्रा के लिए स्नैक्स।',feature3Title:'🌿 हमारी पहचान',feature3Text:'PRASANN — Pure Taste, Pure Happiness.',productsTitle:'PRASANN के उत्पाद',productsText:'Mathri और Spicy Kaju जैसे स्नैक्स देखें।',allProducts:'सभी उत्पाद देखें',contactTitle:'हमसे संपर्क करें',contactNumber:'WhatsApp पर बात करें: +91 8448047203'
   }
 };
 
