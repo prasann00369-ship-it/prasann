@@ -859,6 +859,7 @@ function renderProducts() {
         </details>
 
         ${video}
+        ${renderProductReviews(p.id)}
         ${packControl}
 
         <button
