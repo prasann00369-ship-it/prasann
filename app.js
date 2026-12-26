@@ -1102,6 +1102,52 @@ if (typeof module !== 'undefined') {
   };
 }
 
+function initShopBannerCarousel() {
+  const track = document.getElementById('shopBannerTrack');
+  const dots = document.getElementById('shopBannerDots');
+  if (!track || !dots || track.dataset.ready === 'true') return;
+  track.dataset.ready = 'true';
+  const slides = Array.from(track.children);
+  const buttons = Array.from(dots.querySelectorAll('[data-banner-dot]'));
+  if (slides.length < 2) return;
+  let current = 0;
+  let timer = null;
+
+  const setActive = index => {
+    current = (index + slides.length) % slides.length;
+    buttons.forEach((button, i) => button.classList.toggle('active', i === current));
+  };
+  const goTo = index => {
+    setActive(index);
+    track.scrollTo({left: slides[current].offsetLeft, behavior:'smooth'});
+  };
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      goTo(index);
+      restart();
+    });
+  });
+  track.addEventListener('scroll', () => {
+    const index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    setActive(index);
+  }, {passive:true});
+
+  const stop = () => { if (timer) clearInterval(timer); timer = null; };
+  const start = () => {
+    stop();
+    timer = setInterval(() => {
+      if (document.hidden || document.getElementById('shopPage')?.hidden) return;
+      goTo(current + 1);
+    }, 5200);
+  };
+  const restart = () => start();
+  track.addEventListener('pointerdown', stop, {passive:true});
+  track.addEventListener('pointerup', start, {passive:true});
+  track.addEventListener('touchstart', stop, {passive:true});
+  track.addEventListener('touchend', start, {passive:true});
+  start();
+}
+
 if (typeof document !== 'undefined') (function () {
   const configured = supabaseReady();
 
@@ -1422,6 +1468,7 @@ return;
   }
 
   applyLang();
+  initShopBannerCarousel();
 
   if (configured) {
     loadProducts();
