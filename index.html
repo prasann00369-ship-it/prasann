@@ -146,21 +146,29 @@ footer{padding-top:36px}
 @media(max-width:600px){header{gap:8px;padding:8px 12px}header img{height:36px;width:36px}header b{font-size:1rem}.hero{text-align:center}.hero .btn{margin-left:auto}.card img{height:190px!important}.grid{gap:12px}.card{padding:11px}}
 
 
-/* PRASANN swipeable media gallery and review accordion */
-.product-reviews{border-top:1px solid #e9e2d4;margin-top:16px;padding-top:12px}
+
+/* Premium horizontal PRASANN photo/video feed */
+#storiesSection{max-width:1160px;margin:0 auto;padding:clamp(22px,3vw,34px) clamp(16px,3vw,32px)}
+#storiesSection h2{margin-bottom:14px}
+#storiesList.stories-list{display:flex;flex-flow:row nowrap;align-items:stretch;gap:16px;width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 3px 18px;scroll-snap-type:x mandatory;scroll-padding-inline:3px;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#storiesList .feed-post{flex:0 0 min(82vw,360px);min-width:0;scroll-snap-align:start;align-self:stretch;background:#fff;border:1px solid #e9e2d4;border-radius:18px;padding:12px;box-shadow:0 8px 24px #173d2410}
+#storiesList .feed-brand{font-weight:700;color:var(--g);padding:3px 2px 10px;letter-spacing:.04em}
+#storiesList .feed-media{overflow:hidden;border-radius:12px;background:#f0ecdf}
+#storiesList .feed-media img,#storiesList .feed-media video{display:block;width:100%!important;height:260px!important;max-height:260px!important;object-fit:contain!important;background:#171717;border-radius:12px}
+#storiesList .feed-caption{margin-top:10px}
+#storiesList .feed-caption summary{cursor:pointer;color:var(--g);font-weight:600;padding:5px 0}
+#storiesList .feed-caption p{margin:8px 0 2px;overflow-wrap:anywhere}
+#storiesList:empty{display:none}
+@media(min-width:700px){#storiesList .feed-post{flex-basis:340px}#storiesList .feed-media img,#storiesList .feed-media video{height:280px!important;max-height:280px!important}}
+/* Keep review accordion compact until its arrow is opened */
+.product-reviews{border-top:1px solid #e9e2d4;margin-top:16px;padding-top:8px}
 .product-reviews>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 2px;font-weight:600;color:var(--g)}
 .product-reviews>summary::-webkit-details-marker{display:none}
-.product-reviews>summary::after{content:"⌄";font-size:1.25rem;margin-left:auto;transition:transform .2s}
+.product-reviews>summary::after{content:"⌄";font-size:1.3rem;margin-left:auto;transition:transform .2s}
 .product-reviews[open]>summary::after{transform:rotate(180deg)}
 .product-reviews .review-box{margin-top:4px}
 .write-review-heading{font-size:1rem;color:var(--g);margin:16px 0 6px}
-#storiesSection .stories-list{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-#storiesSection .feed-post{flex:0 0 min(82vw,360px);min-width:0;scroll-snap-align:start;background:#fff;border:1px solid #e9e2d4;border-radius:16px;padding:12px;box-shadow:0 5px 20px #173d240c}
-#storiesSection .feed-brand{font-weight:700;color:var(--g);padding:3px 2px 10px}
-#storiesSection .feed-media img,#storiesSection .feed-media video{width:100%;height:300px!important;max-height:300px!important;object-fit:cover!important;border-radius:12px}
-#storiesSection .feed-caption{margin-top:10px}
-#storiesSection .feed-caption summary{cursor:pointer;color:var(--g);font-weight:600}
-@media(min-width:700px){#storiesSection .feed-post{flex-basis:340px}}
+@media(max-width:600px){#storiesList .feed-post{flex-basis:84vw}#storiesList .feed-media img,#storiesList .feed-media video{height:230px!important;max-height:230px!important}}
 
 </style>
 </head>
