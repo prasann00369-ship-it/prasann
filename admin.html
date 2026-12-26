@@ -131,6 +131,7 @@ button.l{background:transparent;border:1px solid white;margin:0}
     <div class="tabs">
       <button id="t1" class="on" onclick="tab(1)">Products</button>
       <button id="t2" onclick="tab(2)">Home Content</button>
+      <button id="t3" onclick="tab(3)">Reviews</button>
     </div>
 
     <div id="p1">
@@ -259,6 +260,13 @@ button.l{background:transparent;border:1px solid white;margin:0}
         <div id="hlist">लोड हो रहा है...</div>
       </div>
     </div>
+    <div id="p3" class="hide">
+      <div class="card">
+        <h2>⭐ Customer Reviews / ग्राहकों के रिव्यू</h2>
+        <p class="note">नए रिव्यू पहले Pending में रहेंगे। जाँचने के बाद Approve करें, तभी वे वेबसाइट पर दिखेंगे।</p>
+        <div id="reviewList">रिव्यू लोड हो रहे हैं...</div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -293,8 +301,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
 function tab(n){
   $('p1').classList.toggle('hide',n!==1);
   $('p2').classList.toggle('hide',n!==2);
+  $('p3').classList.toggle('hide',n!==3);
   $('t1').className=n===1?'on':'';
   $('t2').className=n===2?'on':'';
+  $('t3').className=n===3?'on':'';
+  if(n===3)loadReviews();
 }
 
 function addPack(data={}){
@@ -506,7 +517,7 @@ async function enter(){
   $('app').classList.remove('hide');
   $('out').classList.remove('hide');
 
-  await Promise.all([loadP(),loadHomeContent()]);
+  await Promise.all([loadP(),loadHomeContent(),loadReviews()]);
 }
 
 async function logout(){
@@ -601,6 +612,34 @@ async function up(file,prefix){
   });
 
   return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+async function loadReviews(){
+  const box=$('reviewList');
+  if(!box||!sb)return;
+  const {data,error}=await sb.from('product_reviews')
+    .select('id,product_id,customer_name,rating,review_text,status,created_at,products(name)')
+    .order('created_at',{ascending:false});
+  if(error){box.textContent='Reviews लोड नहीं हुए: '+error.message;return;}
+  if(!data||!data.length){box.textContent='अभी कोई रिव्यू नहीं है।';return;}
+  box.innerHTML=data.map(r=>{
+    const product=r.products&&r.products.name?r.products.name:'Product';
+    const state=r.status==='approved'?'Approved':(r.status==='rejected'?'Rejected':'Pending');
+    return `<div class="section">
+      <div class="section-head"><b>${esc(product)}</b><span class="pill">${state}</span></div>
+      <p><b>${esc(r.customer_name)}</b> · <span style="color:#c8872d">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span></p>
+      <p>${esc(r.review_text)}</p>
+      <small class="note">${r.created_at?esc(new Date(r.created_at).toLocaleString()):''}</small>
+      ${r.status!=='approved'?'<button class="s" onclick="setReviewStatus(\''+esc(r.id)+'\',\'approved\')">Approve</button>':''}
+      ${r.status!=='rejected'?'<button class="d" onclick="setReviewStatus(\''+esc(r.id)+'\',\'rejected\')">Reject</button>':''}
+    </div>`;
+  }).join('');
+}
+async function setReviewStatus(id,status){
+  const {error}=await sb.from('product_reviews').update({status}).eq('id',id);
+  if(error)return msg('Review update नहीं हुआ: '+error.message,true);
+  msg(status==='approved'?'Review approve हो गया।':'Review reject हो गया।');
+  await loadReviews();
 }
 
 async function loadP(){
