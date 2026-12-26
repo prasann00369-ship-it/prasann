@@ -415,12 +415,12 @@ function renderProductReviews(productId) {
   return `
     <details class="product-reviews">
       <summary>
-        <b>${escapeHTML(t('writeReview'))}</b>
+        <b>${escapeHTML(lang === 'hi' ? 'रेटिंग और रिव्यू' : 'Ratings & Reviews')}</b>
         <span class="premium-stars">${stars}</span>
         <span>${reviews.length ? avg.toFixed(1)+' / 5 · '+reviews.length : escapeHTML(t('noReviews'))}</span>
       </summary>
       <div class="review-box">
-        <div class="review-summary"><b>${escapeHTML(t('ratingLabel'))}</b></div>
+        <div class="review-summary"><b>${escapeHTML(t('ratingLabel'))}</b></div><h4 class="write-review-heading">${escapeHTML(t('writeReview'))}</h4>
         ${entries}
         <form class="review-form" data-review-form data-product-id="${escapeHTML(productId)}">
           <label>${escapeHTML(t('reviewName'))}<input name="customer_name" maxlength="60" minlength="2" required></label>
@@ -862,8 +862,8 @@ function renderProducts() {
           <p>${escapeHTML(description)}</p>
         </details>
 
-        ${video}
         ${packControl}
+        ${video}
 
         <button
           type="button"
