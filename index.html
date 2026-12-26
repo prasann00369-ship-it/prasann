@@ -245,6 +245,51 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
  .bottom-nav{border-radius:0;max-width:none}
 }
 
+
+/* PRASANN luxury shop panel inspired by the reference layout */
+#shopPage{background:#f8f6f0;min-height:70vh}
+#shopPage .shop-shell{max-width:1180px;padding:0 0 36px}
+.shop-intro{padding:27px clamp(16px,4vw,34px) 24px;background:linear-gradient(118deg,#1c3827,#31583b);color:#fff}
+.shop-kicker{margin:0 0 7px!important;color:#c9a56e!important;font-size:.66rem!important;letter-spacing:.2em!important;font-weight:700}
+.shop-intro h1{margin:0;font:400 clamp(1.55rem,4vw,2.35rem)/1.18 Georgia,'Times New Roman',serif;color:#fff;letter-spacing:.01em}
+.shop-intro>p:last-child{margin:8px 0 0;color:#e6e0d4;font-size:.82rem;letter-spacing:.02em}
+.shop-category-heading{display:flex;align-items:center;justify-content:space-between;padding:23px 16px 8px}
+.shop-category-heading h2,.shop-products-heading h2{margin:0;font:500 1.18rem Georgia,'Times New Roman',serif;color:#243b2b}
+.shop-category-heading>span{font-size:.7rem;color:#89877d;letter-spacing:.04em}
+#cats.category-rail{display:flex;flex-flow:row nowrap;gap:0;overflow-x:auto;overflow-y:hidden;padding:8px 12px 0;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-bottom:1px solid #e9e4d9}
+#cats.category-rail::-webkit-scrollbar{display:none}
+#cats .category-tile{flex:0 0 92px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 5px 12px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#55594f;font:500 .75rem system-ui,sans-serif;white-space:normal;scroll-snap-align:start}
+#cats .category-tile[aria-pressed="true"]{color:#1e432b;border-bottom-color:#bd8746;background:transparent;box-shadow:none}
+#cats .category-mark{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#eee9dc;color:#294632;font:500 .78rem Georgia,serif;border:1px solid #e4ddce;letter-spacing:.05em}
+#cats .category-tile[aria-pressed="true"] .category-mark{background:#e4eadf;border-color:#b8c6b4}
+#cats .category-tile small{font-size:.58rem;color:#a18d6c;letter-spacing:.04em}
+.shop-products-heading{display:flex;align-items:end;justify-content:space-between;padding:25px 16px 13px}
+.shop-products-heading .shop-kicker{margin-bottom:5px!important}
+.shop-count{font-size:.72rem;color:#89877d}
+#prods.product-grid{padding:0 12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#prods .card{min-width:0;padding:9px;border-radius:9px;background:#fff;border:1px solid #eae5db;box-shadow:0 3px 13px #1d35200a}
+#prods .card img,#prods .card .ph{height:132px!important;border-radius:6px!important}
+#prods .card h3{font-size:1rem;margin:9px 0 5px;line-height:1.25}
+#prods .card .product-description{margin:5px 0;padding:7px 0}
+#prods .card .product-description summary{font-size:.76rem}
+#prods .card label{font-size:.74rem;margin:7px 0}
+#prods .card select{font-size:.76rem;padding:7px 6px}
+#prods .card .btn{font-size:.75rem;padding:8px 7px}
+#prods .wish-btn{font-size:.7rem;padding:7px 5px}
+#prods .product-reviews>summary{font-size:.72rem;gap:4px}
+@media(min-width:680px){
+ #prods.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 18px}
+ #prods .card img,#prods .card .ph{height:165px!important}
+ #cats .category-tile{flex-basis:112px}
+ .shop-intro{padding:34px clamp(22px,5vw,54px)}
+}
+@media(max-width:370px){
+ #prods.product-grid{gap:8px;padding:0 9px}
+ #prods .card{padding:7px}
+ #prods .card img,#prods .card .ph{height:112px!important}
+ #cats .category-tile{flex-basis:84px}
+}
+
 </style>
 </head>
 <body>
@@ -341,14 +386,25 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 </div>
 
 <div id="shopPage" hidden>
-  <section id="shopSection">
-    <h2 data-i="cats"></h2>
-    <div class="grid" id="cats"></div>
-  </section>
-
-  <section>
-    <h2 data-i="prods"></h2>
-    <div class="grid" id="prods"></div>
+  <section id="shopSection" class="shop-shell">
+    <div class="shop-intro">
+      <p class="shop-kicker">PRASANN COLLECTION</p>
+      <h1 data-i="shopHeading">Discover your favourites</h1>
+      <p data-i="shopSubheading">Thoughtfully selected flavours for every moment.</p>
+    </div>
+    <div class="shop-category-heading">
+      <h2 data-i="cats">Explore Categories</h2>
+      <span data-i="swipeHint">Swipe to explore</span>
+    </div>
+    <div class="category-rail" id="cats" aria-label="Product categories"></div>
+    <div class="shop-products-heading">
+      <div>
+        <p class="shop-kicker" data-i="recommended">CURATED FOR YOU</p>
+        <h2 data-i="prods">Our Collection</h2>
+      </div>
+      <span class="shop-count" id="productCount"></span>
+    </div>
+    <div class="grid product-grid" id="prods"></div>
   </section>
 </div>
 
