@@ -22,7 +22,7 @@ const T = {
     nores:'No products found.',pphc:'Product photo coming soon',
     nopr:'Price coming soon',unavail:'Currently unavailable',add:'Add to cart',
     pack:'Pack size',cart:'Your cart',empty:'Your cart is empty.',
-    total:'Order total',clear:'Clear cart',wa:'Continue on WhatsApp',
+    total:'Order total',clear:'Clear cart',wa:'Order on WhatsApp',webOrder:'Place order on website',
     note:'Note (optional)',waInfo:'Stock, delivery and final charges must be confirmed by PRASANN. An enquiry is not a confirmed order.',
     contact:'Contact us',contactT:'Customer support',
     contactP:'Chat with us on WhatsApp: +91 8448047203',
@@ -74,7 +74,7 @@ const T = {
     nores:'कोई उत्पाद नहीं मिला।',pphc:'उत्पाद की फोटो जल्द आएगी',
     nopr:'कीमत जल्द बताई जाएगी',unavail:'अभी उपलब्ध नहीं',add:'कार्ट में जोड़ें',
     pack:'पैक साइज़',cart:'आपका कार्ट',empty:'आपका कार्ट खाली है।',
-    total:'कुल राशि',clear:'कार्ट खाली करें',wa:'WhatsApp पर जारी रखें',
+    total:'कुल राशि',clear:'कार्ट खाली करें',wa:'WhatsApp पर ऑर्डर करें',webOrder:'वेबसाइट पर ऑर्डर करें',
     note:'नोट (वैकल्पिक)',waInfo:'स्टॉक, डिलीवरी और अंतिम शुल्क की पुष्टि प्रसन्न करेगा। पूछताछ से ऑर्डर पक्का नहीं होता।',
     contact:'हमसे संपर्क करें',contactT:'ग्राहक सहायता',
     contactP:'WhatsApp पर बात करें: +91 8448047203',
@@ -975,6 +975,7 @@ function renderCart() {
   const box = $('#cartItems');
   const totalBox = $('#tot');
   const waButton = $('#wa');
+  const webButton = $('#webOrder');
   if (!count || !box || !totalBox || !waButton) return;
 
   count.textContent = cart.reduce((sum, item) => sum + Math.max(0, Number(item.q) || 0), 0);
@@ -983,6 +984,7 @@ function renderCart() {
     box.innerHTML = `<div class="cart-empty">${escapeHTML(t('empty'))}</div>`;
     totalBox.textContent = '';
     waButton.disabled = true;
+    if(webButton)webButton.disabled = true;
     return;
   }
 
@@ -1028,6 +1030,7 @@ function renderCart() {
 
   totalBox.textContent = allPriced ? t('total') + ': ' + money(total) : t('priceWait');
   waButton.disabled = !user || !cart.length || !allPriced;
+  if(webButton)webButton.disabled = !user || !cart.length || !allPriced;
 }
 
 function renderAccount() {
@@ -1471,30 +1474,46 @@ return;
     };
   }
 
+  async function buildCheckoutItems(){
+    return cart.map(item=>{
+      const p=PRODUCTS.find(x=>String(x.id)===String(item.id));
+      if(!p||!lineOk(item))return null;
+      const unit=packUnitPrice(p,item.g);
+      if(unit===null)return null;
+      return {name:getProductName(p),pack:packLabel(item.g),quantity:Math.max(1,Number(item.q)||1),unit_price:unit};
+    }).filter(Boolean);
+  }
+
   if ($('#wa')) {
-    $('#wa').onclick = async () => {
-      if (!user || !cart.length) return alert('Please register and add products to your cart.');
-      if (!supabaseReady()) return alert('Order service is not connected. Please try again later.');
-      const orderTab=window.open('about:blank','_blank');
-      const token=createTrackingToken();
-      const orderItems=cart.map(item=>{
-        const p=PRODUCTS.find(x=>String(x.id)===String(item.id));
-        if(!p||!lineOk(item))return null;
-        const unit=packUnitPrice(p,item.g);
-        if(unit===null)return null;
-        return {name:getProductName(p),pack:packLabel(item.g),quantity:Math.max(1,Number(item.q)||1),unit_price:unit};
-      }).filter(Boolean);
-      if(!orderItems.length){if(orderTab)orderTab.close();return alert(t('checkoutBlocked'));}
-      const button=$('#wa');button.disabled=true;button.textContent=lang==='hi'?'ऑर्डर सेव हो रहा है…':'Saving order…';
+    $('#wa').onclick = () => {
+      if(!user||!cart.length)return alert(lang==='hi'?'पहले रजिस्टर करें और कार्ट में उत्पाद जोड़ें।':'Please register and add products to your cart.');
+      const orderItems=buildMsg(user,cart,$('#note')?$('#note').value.trim():'');
+      window.open(waUrl(orderItems),'_blank','noopener');
+    };
+  }
+
+  if ($('#webOrder')) {
+    $('#webOrder').onclick = async () => {
+      if(!user||!cart.length)return alert(lang==='hi'?'पहले रजिस्टर करें और कार्ट में उत्पाद जोड़ें।':'Please register and add products to your cart.');
+      if(!supabaseReady())return alert('Order service is not connected. Please try again later.');
+      const items=await buildCheckoutItems();
+      if(!items.length)return alert(t('checkoutBlocked'));
+      const button=$('#webOrder');button.disabled=true;
+      const oldText=button.textContent;button.textContent=lang==='hi'?'ऑर्डर भेजा जा रहा है…':'Placing order…';
       try{
-        const result=await gatewayRequest({action:'create',tracking_token:token,customer:{name:user.name,mobile:user.mobile,email:user.email,address:user.addr},items:orderItems,note:$('#note')?$('#note').value.trim():''});
-        const order=result.order;const saved=readOrderTokens();saved.push({id:order.id,token});saveStore(STORE.orders,saved.slice(-30));
-        const message=buildMsg(user,cart,$('#note')?$('#note').value.trim():'')+'\n\nOrder Reference: '+order.id;
-        const destination=waUrl(message);
-        if(orderTab){orderTab.opener=null;orderTab.location.href=destination;}else window.location.href=destination;
+        const token=createTrackingToken();
+        const result=await gatewayRequest({action:'create',tracking_token:token,customer:{name:user.name,mobile:user.mobile,email:user.email,address:user.addr},items,note:$('#note')?$('#note').value.trim():''});
+        const order=result.order;
+        const saved=readOrderTokens();saved.push({id:order.id,token});saveStore(STORE.orders,saved.slice(-30));
         cart=[];saveStore(STORE.cart,cart);render();
-      }catch(error){if(orderTab)orderTab.close();console.error('Order save failed:',error);alert((lang==='hi'?'ऑर्डर सेव नहीं हुआ: ':'Order could not be saved: ')+error.message);}
-      finally{button.disabled=false;button.textContent=t('wa');renderCart();}
+        alert(lang==='hi'?'आपका वेबसाइट ऑर्डर मिल गया है। PRASANN इसकी पुष्टि करेगा।':'Your website order has been received. PRASANN will review and confirm it.');
+        closePanels();
+      }catch(error){
+        console.error('Website order failed:',error);
+        alert((lang==='hi'?'ऑर्डर भेजा नहीं जा सका: ':'Order could not be placed: ')+error.message);
+      }finally{
+        button.disabled=false;button.textContent=oldText;renderCart();
+      }
     };
   }
 
