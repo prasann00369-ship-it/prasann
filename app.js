@@ -1235,6 +1235,19 @@ if (typeof document !== 'undefined') (function () {
     if (user) loadCustomerOrders();
     window.scrollTo({top:0,behavior:'instant'});
   }, true);
+  document.addEventListener('click', event => {
+    const ordersTab = event.target instanceof Element ? event.target.closest('.bottom-nav [data-nav="orders"]') : null;
+    if (!ordersTab) return;
+    event.preventDefault();
+    closePanels();
+    const homePage = $('#homePage');
+    const shopPage = $('#shopPage');
+    if (homePage) homePage.hidden = true;
+    if (shopPage) shopPage.hidden = true;
+    showPanel('ordersPanel');
+    if (user) loadCustomerOrders();
+    window.scrollTo({top:0,behavior:'instant'});
+  }, true);
 
   document.addEventListener('submit', async event => {
     const form = event.target.closest('[data-review-form]');
