@@ -34,8 +34,9 @@ const T = {
     tdesc:'Orders are enquiries and require confirmation by PRASANN.',
     close:'Close',items:'Items',
     accountTitle:'My Account',
-    navHome:'Home',navShop:'Shop',navCart:'Cart',
+    navHome:'Home',navShop:'Shop',navCart:'Cart',navOrders:'Your Orders',
     navAccount:'Account',
+    ordersIntro:'All your PRASANN order updates, together in one place.',ordersHistory:'ORDER HISTORY',ordersStatusHint:'Your latest order updates will appear here.',refreshOrders:'Refresh',ordersFootnote:'Order status updates appear here after PRASANN reviews your request.',backToShopping:'Back to shopping',
     saveProfile:'Save Profile',cancel:'Cancel',
     editProfile:'Edit Profile',
     accountHello:'Welcome back,',accountOverview:'YOUR PRASANN ACCOUNT',accountDetails:'PROFILE DETAILS',accountMenu:'ACCOUNT SERVICES',
@@ -85,8 +86,9 @@ const T = {
     tdesc:'ऑर्डर केवल पूछताछ हैं और प्रसन्न की पुष्टि आवश्यक है।',
     close:'बंद करें',items:'आइटम',
     accountTitle:'मेरा अकाउंट',
-    navHome:'होम',navShop:'शॉप',navCart:'कार्ट',
+    navHome:'होम',navShop:'शॉप',navCart:'कार्ट',navOrders:'Your Orders',
     navAccount:'अकाउंट',
+    ordersIntro:'आपके सभी PRASANN ऑर्डर अपडेट एक ही जगह देखें।',ordersHistory:'ऑर्डर हिस्ट्री',ordersStatusHint:'आपके नए ऑर्डर अपडेट यहाँ दिखाई देंगे।',refreshOrders:'रिफ्रेश',ordersFootnote:'प्रसन्न द्वारा आपके अनुरोध की जाँच के बाद ऑर्डर का स्टेटस यहाँ दिखेगा।',backToShopping:'शॉपिंग पर वापस जाएँ',
     saveProfile:'प्रोफ़ाइल सेव करें',cancel:'रद्द करें',
     editProfile:'प्रोफ़ाइल एडिट करें',
     accountHello:'वापसी पर स्वागत है,',accountOverview:'आपका PRASANN अकाउंट',accountDetails:'प्रोफ़ाइल की जानकारी',accountMenu:'अकाउंट सेवाएँ',
@@ -1128,7 +1130,7 @@ function showPanel(id) {
     btn.classList.toggle('active', btn.dataset.nav === ({
       cartPanel:'cart',
       accountPanel:'account',
-      ordersPanel:'account'
+      ordersPanel:'orders'
     }[id] || id));
   });
 }
@@ -1308,6 +1310,9 @@ if (dest === 'home') {
   showPanel('cartPanel');
 } else if (dest === 'account') {
   showPanel('accountPanel');
+  if (user) loadCustomerOrders();
+} else if (dest === 'orders') {
+  showPanel('ordersPanel');
   if (user) loadCustomerOrders();
 }
 return;
