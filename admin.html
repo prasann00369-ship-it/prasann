@@ -688,7 +688,7 @@ async function loadReviews(){
   const box=$('reviewList');
   if(!box||!sb)return;
   const {data,error}=await sb.from('product_reviews')
-    .select('id,product_id,customer_name,rating,review_text,status,created_at,products(name)')
+    .select('id,product_id,customer_name,customer_email,rating,status,created_at,products(name)')
     .order('created_at',{ascending:false});
   if(error){box.textContent='Reviews लोड नहीं हुए: '+error.message;return;}
   if(!data||!data.length){box.textContent='अभी कोई रिव्यू नहीं है।';return;}
@@ -697,8 +697,9 @@ async function loadReviews(){
     const state=r.status==='approved'?'Approved':(r.status==='rejected'?'Rejected':'Pending');
     return `<div class="section">
       <div class="section-head"><b>${esc(product)}</b><span class="pill">${state}</span></div>
-      <p><b>${esc(r.customer_name)}</b> · <span style="color:#c8872d">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span></p>
-      <p>${esc(r.review_text)}</p>
+      <p><b>${esc(r.customer_name)}</b></p>
+      <p>${esc(r.customer_email||'Email उपलब्ध नहीं')}</p>
+      <p><span style="color:#c8872d;font-size:1.2rem">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span> · ${Number(r.rating)}/5</p>
       <small class="note">${r.created_at?esc(new Date(r.created_at).toLocaleString()):''}</small>
       ${r.status!=='approved'?'<button class="s" onclick="setReviewStatus(\''+esc(r.id)+'\',\'approved\')">Approve</button>':''}
       ${r.status!=='rejected'?'<button class="d" onclick="setReviewStatus(\''+esc(r.id)+'\',\'rejected\')">Reject</button>':''}
