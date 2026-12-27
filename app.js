@@ -825,7 +825,7 @@ function renderShopBanners(rows){
  const banners=(rows&&rows.length?rows:DEFAULT_SHOP_BANNERS).filter(x=>x.active!==false).sort((a,b)=>a.id-b.id);
  const palette=['banner-one','banner-two','banner-three'];
  track.innerHTML=banners.map((b,i)=>{
-  const photo=b.image_url?' style="background-image:url(\\''+escapeHTML(b.image_url)+'\\')"':'';
+  const photo=b.image_url?' style="background-image:url(&#39;'+escapeHTML(b.image_url)+'&#39;)"':'';
   return '<article class="shop-banner-slide '+palette[i%3]+(b.image_url?' has-photo':'')+'"'+photo+'><div class="banner-copy"><p class="shop-kicker">'+escapeHTML(b.kicker||'PRASANN')+'</p><h1>'+escapeHTML(b.title||'PRASANN')+'</h1><p>'+escapeHTML(b.description||'')+'</p><a href="#prods" class="banner-link">'+escapeHTML(b.button_text||'DISCOVER PRASANN')+' <span>↗</span></a></div><div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-seal">P</span><span class="art-leaf">✦</span></div></article>';
  }).join('');
  dots.innerHTML=banners.map((b,i)=>'<button type="button" class="'+(i===0?'active':'')+'" data-banner-dot="'+i+'" aria-label="Banner '+(i+1)+'"></button>').join('');
