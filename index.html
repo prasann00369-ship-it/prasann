@@ -443,8 +443,6 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
   </section>
 
   <section>
-    <h2 data-i="productsTitle">PRASANN के उत्पाद</h2>
-    <p data-i="productsText">Mathri और Spicy Kaju जैसे स्नैक्स देखें।</p>
     <button type="button" class="btn" data-nav="shop">
       <span data-i="allProducts">सभी उत्पाद देखें</span>
     </button>
@@ -527,6 +525,18 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 </form>
 <p class="nav-note" data-i="localProfileNote"></p>
 </div>
+</aside>
+
+<!-- Dedicated Your Orders panel -->
+<aside id="ordersPanel" class="side-panel" hidden>
+  <div class="side-inner">
+    <div class="panel-head"><h2 data-i="accountOrders">Your Orders</h2><button type="button" data-close="ordersPanel" data-i="close">Close</button></div>
+    <p class="nav-note">ऑर्डर की स्थिति और जानकारी यहाँ देखें।</p>
+    <section id="customerOrdersBox" class="customer-orders">
+      <div class="customer-orders-heading"><h3 data-i="accountOrders">Your Orders</h3><button type="button" class="customer-order-refresh" id="refreshCustomerOrders">↻ Refresh</button></div>
+      <div id="customerOrdersList" class="customer-orders-list"></div>
+    </section>
+  </div>
 </aside>
 
 <nav class="bottom-nav" aria-label="Main navigation">
