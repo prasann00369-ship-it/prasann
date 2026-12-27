@@ -1055,7 +1055,6 @@ function renderAccount() {
         <a class="account-support-number" href="${supportUrl}" target="_blank" rel="noopener"><span>${escapeHTML(supportDisplay)}</span><span>↗</span></a>
         <a class="account-support-chat" href="${supportUrl}" target="_blank" rel="noopener">${lang==='hi'?'WhatsApp पर चैट करें':'Chat on WhatsApp'}</a>
       </section>
-      <section id="customerOrdersBox" class="customer-orders"><div class="customer-orders-heading"><h3>${escapeHTML(t('accountOrders'))}</h3><button type="button" class="customer-order-refresh" id="refreshCustomerOrders">↻ ${lang==='hi'?'रिफ्रेश':'Refresh'}</button></div><div id="customerOrdersList" class="customer-orders-list"></div></section>
       <p class="account-footnote">${escapeHTML(t('accountLocalNote'))}</p>
     </div>`;
   const editButton = $('#editProfileBtn');
@@ -1114,7 +1113,7 @@ function addToCart(id, grams) {
 }
 
 function showPanel(id) {
-  ['cartPanel','accountPanel'].forEach(panelId => {
+  ['cartPanel','accountPanel','ordersPanel'].forEach(panelId => {
     const panel = $('#' + panelId);
     if (!panel) return;
 
@@ -1128,7 +1127,8 @@ function showPanel(id) {
   document.querySelectorAll('[data-nav]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.nav === ({
       cartPanel:'cart',
-      accountPanel:'account'
+      accountPanel:'account',
+      ordersPanel:'account'
     }[id] || id));
   });
 }
@@ -1136,9 +1136,11 @@ function showPanel(id) {
 function closePanels() {
   const cartPanel = $('#cartPanel');
   const accountPanel = $('#accountPanel');
+  const ordersPanel = $('#ordersPanel');
 
   if (cartPanel) cartPanel.classList.remove('open');
   if (accountPanel) accountPanel.hidden = true;
+  if (ordersPanel) ordersPanel.hidden = true;
 
   document.querySelectorAll('[data-nav]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.nav === 'home');
@@ -1325,9 +1327,8 @@ return;
         if (site) site.hidden = true;
         window.scrollTo({top:0,behavior:'smooth'});
       } else if (action === 'orders') {
+        showPanel('ordersPanel');
         loadCustomerOrders();
-        const ordersBox = $('#customerOrdersBox');
-        if (ordersBox) ordersBox.scrollIntoView({behavior:'smooth',block:'start'});
       } else if (action === 'reviews') {
         closePanels();
         const shopPage = $('#shopPage');
@@ -1544,7 +1545,7 @@ return;
   }
 
   if ($('#refreshCustomerOrders')) $('#refreshCustomerOrders').onclick=loadCustomerOrders;
-  window.setInterval(()=>{const panel=$('#customerOrdersBox');if(panel&&!panel.hidden)loadCustomerOrders();},15000);
+  window.setInterval(()=>{const panel=$('#ordersPanel');if(panel&&!panel.hidden)loadCustomerOrders();},15000);
 
   if ($('#cancelEdit')) {
     $('#cancelEdit').onclick = () => {
