@@ -367,6 +367,11 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 @media(max-width:420px){.account-top{padding:19px 16px}.account-action{padding:11px 10px;gap:10px}.account-action-icon{width:36px;height:36px;flex-basis:36px}}
 .customer-orders{margin-top:18px;padding:15px;background:#fff;border:1px solid #e8e1d5;border-radius:15px}.customer-orders-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.customer-orders-heading h3{margin:0;color:#203f2b;font:500 1.1rem Georgia,serif}.customer-order-refresh{border:1px solid #d9d2c5;border-radius:7px;background:#fbf9f4;color:#203f2b;padding:7px 10px;font-size:.78rem}.customer-orders-list{display:flex;flex-direction:column;gap:11px}.customer-order-card{border:1px solid #e9e2d6;border-radius:12px;padding:13px;background:#fffefa}.customer-order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#253d2c;font-size:.82rem}.customer-order-status{padding:5px 9px;border-radius:30px;font-size:.7rem;font-weight:800}.customer-order-status.pending{background:#fff3dc;color:#8a5b16}.customer-order-status.confirmed{background:#e8f4e8;color:#21633a}.customer-order-status.rejected{background:#fff0ed;color:#a13d32}.customer-order-items{margin-top:10px}.customer-order-item{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #f0ece4;font-size:.82rem;color:#5b6258}.customer-order-total{display:flex;justify-content:space-between;border-top:1px solid #e9e2d6;margin-top:7px;padding-top:9px;color:#203f2b;font-size:.9rem}.customer-order-date,.customer-order-note{font-size:.74rem;color:#858478;margin:8px 0 0;overflow-wrap:anywhere}.customer-order-empty{padding:18px;text-align:center;color:#777;background:#faf8f2;border-radius:9px;font-size:.84rem}
 .account-support-card{margin-top:14px;padding:15px;border:1px solid #e7dfd1;border-radius:14px;background:linear-gradient(135deg,#fffdf7,#f5f8f0)}.account-support-card h3{margin:0 0 6px;color:#1f4d2b;font:500 1.05rem Georgia,serif}.account-support-card p{margin:0 0 10px;color:#6d7468;font-size:.82rem}.account-support-number{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#1f4d2b;font-weight:800;text-decoration:none}.account-support-chat{display:inline-flex;margin-top:10px;padding:9px 13px;border-radius:8px;background:#1f4d2b;color:#fff;text-decoration:none;font-size:.82rem;font-weight:700}
+#shopBannerTrack .shop-banner-slide{background-size:cover;background-position:center}
+#shopBannerTrack .shop-banner-slide.has-photo:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#142719dc 0%,#142719a8 55%,#14271930 100%);z-index:0}
+#shopBannerTrack .shop-banner-slide .banner-copy{z-index:2}
+#shopBannerTrack .shop-banner-slide .banner-art{z-index:1}
+@media(max-width:600px){.shop-banner-slide{min-height:230px;padding:24px 18px}.banner-copy{max-width:78%}.shop-banner-slide h1{font-size:1.55rem}.shop-banner-slide .banner-copy>p:not(.shop-kicker){font-size:.76rem}}
 </style>
 
 <style>
@@ -481,25 +486,8 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 <div id="shopPage" hidden>
   <section id="shopSection" class="shop-shell">
     <div class="shop-banner" aria-label="PRASANN featured banners">
-      <div class="shop-banner-track" id="shopBannerTrack">
-        <article class="shop-banner-slide banner-one">
-          <div class="banner-copy"><p class="shop-kicker">PRASANN COLLECTION</p><h1>Pure Taste ❤️<br>Pure Happiness</h1><p>Everyday moments, made more delightful.</p><a href="#prods" class="banner-link">EXPLORE THE COLLECTION <span>↗</span></a></div>
-          <div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-seal">P</span><span class="art-leaf">✦</span></div>
-        </article>
-        <article class="shop-banner-slide banner-two">
-          <div class="banner-copy"><p class="shop-kicker">MADE FOR YOUR MOMENTS</p><h1>हर सफर का<br>साथी</h1><p>A little taste of happiness, wherever life takes you.</p><a href="#prods" class="banner-link">DISCOVER PRASANN <span>↗</span></a></div>
-          <div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-seal">P</span><span class="art-leaf">✧</span></div>
-        </article>
-        <article class="shop-banner-slide banner-three">
-          <div class="banner-copy"><p class="shop-kicker">A TASTE TO REMEMBER</p><h1>Thoughtful taste.<br>Beautiful moments.</h1><p>Explore the PRASANN range of snacks and favourites.</p><a href="#prods" class="banner-link">SHOP PRASANN <span>↗</span></a></div>
-          <div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-seal">P</span><span class="art-leaf">✦</span></div>
-        </article>
-      </div>
-      <div class="banner-dots" id="shopBannerDots" aria-label="Choose banner">
-        <button type="button" class="active" data-banner-dot="0" aria-label="Banner 1"></button>
-        <button type="button" data-banner-dot="1" aria-label="Banner 2"></button>
-        <button type="button" data-banner-dot="2" aria-label="Banner 3"></button>
-      </div>
+      <div class="shop-banner-track" id="shopBannerTrack" aria-live="polite"></div>
+      <div class="banner-dots" id="shopBannerDots" aria-label="Choose banner"></div>
     </div>
     <div class="shop-category-heading">
       <h2 data-i="cats">Explore Categories</h2>
