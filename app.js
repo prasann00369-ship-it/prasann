@@ -1046,7 +1046,7 @@ function renderAccount() {
         <button type="button" class="account-action" data-account-action="terms"><span class="account-action-icon">▧</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountTerms'))}</span><span class="account-action-desc">${escapeHTML(t('accountTermsDesc'))}</span></span><span class="account-action-arrow">›</span></button>
         <button type="button" class="account-action danger" data-account-action="logout"><span class="account-action-icon">↪</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountLogout'))}</span><span class="account-action-desc">${escapeHTML(t('accountLogoutDesc'))}</span></span><span class="account-action-arrow">›</span></button>
       </div>
-      <section id="customerOrdersBox" class="customer-orders" hidden><div class="customer-orders-heading"><h3>${escapeHTML(t('accountOrders'))}</h3><button type="button" class="customer-order-refresh" id="refreshCustomerOrders">↻ ${lang==='hi'?'रिफ्रेश':'Refresh'}</button></div><div id="customerOrdersList" class="customer-orders-list"></div></section>
+      <section id="customerOrdersBox" class="customer-orders"><div class="customer-orders-heading"><h3>${escapeHTML(t('accountOrders'))}</h3><button type="button" class="customer-order-refresh" id="refreshCustomerOrders">↻ ${lang==='hi'?'रिफ्रेश':'Refresh'}</button></div><div id="customerOrdersList" class="customer-orders-list"></div></section>
       <p class="account-footnote">${escapeHTML(t('accountLocalNote'))}</p>
     </div>`;
   const editButton = $('#editProfileBtn');
@@ -1297,6 +1297,7 @@ if (dest === 'home') {
   showPanel('cartPanel');
 } else if (dest === 'account') {
   showPanel('accountPanel');
+  if (user) loadCustomerOrders();
 }
 return;
 } 
@@ -1316,6 +1317,8 @@ return;
         window.scrollTo({top:0,behavior:'smooth'});
       } else if (action === 'orders') {
         loadCustomerOrders();
+        const ordersBox = $('#customerOrdersBox');
+        if (ordersBox) ordersBox.scrollIntoView({behavior:'smooth',block:'start'});
       } else if (action === 'reviews') {
         closePanels();
         const shopPage = $('#shopPage');
