@@ -815,6 +815,26 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') showStory(activeStoryIndex + 1);
   if (event.key === 'ArrowLeft') showStory(activeStoryIndex - 1);
 });
+const DEFAULT_SHOP_BANNERS=[
+{id:1,kicker:'PRASANN COLLECTION',title:'Pure Taste ❤️ Pure Happiness',description:'Everyday moments, made more delightful.',button_text:'EXPLORE THE COLLECTION',image_url:null,active:true},
+{id:2,kicker:'MADE FOR YOUR MOMENTS',title:'हर सफर का साथी',description:'A little taste of happiness, wherever life takes you.',button_text:'DISCOVER PRASANN',image_url:null,active:true},
+{id:3,kicker:'A TASTE TO REMEMBER',title:'Thoughtful taste. Beautiful moments.',description:'Explore the PRASANN range of snacks and favourites.',button_text:'SHOP PRASANN',image_url:null,active:true}
+];
+function renderShopBanners(rows){
+ const track=document.getElementById('shopBannerTrack'),dots=document.getElementById('shopBannerDots');if(!track||!dots)return;
+ const banners=(rows&&rows.length?rows:DEFAULT_SHOP_BANNERS).filter(x=>x.active!==false).sort((a,b)=>a.id-b.id);
+ const palette=['banner-one','banner-two','banner-three'];
+ track.innerHTML=banners.map((b,i)=>{
+  const photo=b.image_url?' style="background-image:url(\\''+escapeHTML(b.image_url)+'\\')"':'';
+  return '<article class="shop-banner-slide '+palette[i%3]+(b.image_url?' has-photo':'')+'"'+photo+'><div class="banner-copy"><p class="shop-kicker">'+escapeHTML(b.kicker||'PRASANN')+'</p><h1>'+escapeHTML(b.title||'PRASANN')+'</h1><p>'+escapeHTML(b.description||'')+'</p><a href="#prods" class="banner-link">'+escapeHTML(b.button_text||'DISCOVER PRASANN')+' <span>↗</span></a></div><div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-seal">P</span><span class="art-leaf">✦</span></div></article>';
+ }).join('');
+ dots.innerHTML=banners.map((b,i)=>'<button type="button" class="'+(i===0?'active':'')+'" data-banner-dot="'+i+'" aria-label="Banner '+(i+1)+'"></button>').join('');
+ track.dataset.ready='';initShopBannerCarousel();
+}
+async function loadShopBanners(){
+ try{renderShopBanners(await supabaseGet('home_banners','select=id,kicker,title,description,button_text,image_url,active&order=id.asc'));}
+ catch(error){console.warn('Shop banners unavailable:',error.message);renderShopBanners(DEFAULT_SHOP_BANNERS);}
+}
 async function loadCategoryImages() {
   try { const rows = await supabaseGet('category_images','select=category,image_url'); CATEGORY_IMAGES = Object.fromEntries(rows.map(x=>[x.category,x.image_url])); }
   catch(error) { console.warn('Category images unavailable:',error.message); CATEGORY_IMAGES = {}; }
@@ -1608,9 +1628,8 @@ return;
   }
 
   applyLang();
-  initShopBannerCarousel();
-
   if (configured) {
+    loadShopBanners();
     loadCategoryImages().then(renderCategories);
     loadProducts();
     loadStories();
