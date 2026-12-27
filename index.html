@@ -66,8 +66,6 @@ footer a{color:#ffd9bd;margin:0 .6rem}
 .side-panel label{margin:1rem 0}
 .side-panel input,.side-panel textarea{background:#fff}
 .item-card{background:#fff;border-radius:14px;padding:1rem;margin:.7rem 0;box-shadow:0 3px 12px #0001}
-.wish-btn{border:1px solid var(--g);background:#fff;color:var(--g);border-radius:999px;padding:.6rem 1rem;min-height:40px;margin-top:.5rem;width:100%}
-.wish-btn.saved{color:var(--o);border-color:var(--o)}
 .nav-note{font-size:.85rem;color:#555}
 .product-description {
   margin: 10px 0;
@@ -209,7 +207,6 @@ section p{font-size:.91rem;line-height:1.7;color:#66695f}
 .card select{padding:9px 10px;border:1px solid #ded8cc;border-radius:6px;font-size:.88rem}
 .btn{min-height:38px;padding:9px 15px;border-radius:5px;background:#24452f;color:#fff;font-size:.84rem;font-weight:600;letter-spacing:.015em}
 .card .btn{width:100%;margin-top:7px}
-.wish-btn{min-height:36px;padding:8px 12px;border-radius:5px;font-size:.82rem;margin-top:7px}
 .product-reviews{margin-top:12px;padding-top:5px;border-color:#eee9df}
 .product-reviews>summary{font-size:.84rem;padding:10px 1px;color:#354a39}
 .premium-stars{color:#b98748;letter-spacing:1px}
@@ -291,7 +288,6 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 #prods .card label{font-size:.72rem;margin:7px 0}
 #prods .card select{font-size:.74rem;padding:7px 6px}
 #prods .card .btn{font-size:.73rem;padding:8px 7px}
-#prods .wish-btn{font-size:.68rem;padding:7px 5px}
 #prods .product-reviews>summary{font-size:.7rem;gap:4px}
 @media(min-width:680px){
  #prods.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:0 18px}
@@ -308,6 +304,32 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
  .banner-copy{max-width:78%}
 }
 
+/* PRASANN premium cart — vertical stack of horizontal product rows */
+#cartPanel{width:min(620px,100%);padding:0 18px 28px;background:#fbf9f4;box-shadow:-12px 0 42px #14281922}
+.cart-shell{max-width:760px;margin:0 auto;padding:clamp(18px,3vw,30px) 0 28px}
+.cart-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0 20px;border-bottom:1px solid #e8e1d4}
+.cart-kicker{margin:0 0 5px;color:#a77a43;font-size:.66rem;font-weight:700;letter-spacing:.18em}
+.cart-head h2{margin:0;font:400 clamp(1.55rem,4vw,2rem) Georgia,serif;color:#203f2b}
+.cart-close{width:40px;height:40px;border:1px solid #e1dacd;border-radius:50%;background:#fff;color:#203f2b;font-size:1.5rem;line-height:1}
+.cart-items{display:flex;flex-direction:column;gap:12px;padding:18px 0}
+.cart-row{display:flex;align-items:center;gap:14px;padding:13px;background:#fff;border:1px solid #ebe5d9;border-radius:12px;box-shadow:0 3px 14px #1b302009}
+.cart-thumb{flex:0 0 88px;width:88px;height:88px;object-fit:cover;border-radius:8px;background:#eee9dc}
+.cart-thumb-placeholder{display:grid;place-items:center;color:#52634f;font:italic 1rem Georgia,serif}
+.cart-info{flex:1;min-width:0}
+.cart-product-name{margin:0 0 3px;color:#263c2c;font:500 1.08rem Georgia,serif;overflow-wrap:anywhere}
+.cart-pack{margin:0 0 5px;color:#77786f;font-size:.78rem}
+.cart-price{margin:0;color:#364b39;font-size:.85rem}
+.cart-controls{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
+.cart-qty-btn{width:32px;height:32px;border:1px solid #d9d2c4;border-radius:6px;background:#fbf9f4;color:#203f2b;font-size:1.1rem}
+.cart-qty{min-width:20px;text-align:center;font-weight:700;font-size:.88rem}
+.cart-remove{border:0;background:transparent;color:#986044;padding:6px 2px;font-size:.78rem;text-decoration:underline;text-underline-offset:3px}
+.cart-summary{display:flex;justify-content:flex-end;padding:16px 2px;border-top:1px solid #e6dfd2;border-bottom:1px solid #e6dfd2;color:#203f2b;font-size:1.02rem}
+.cart-note{display:block;margin:17px 0 8px;font-size:.86rem;color:#354a39}
+.cart-note textarea{margin-top:6px;border:1px solid #ddd5c8;border-radius:8px;background:#fff}
+.cart-checkout{width:100%;margin-top:10px;min-height:48px;background:#203f2b}
+.cart-clear{width:100%;margin-top:9px;min-height:42px}
+.cart-empty{padding:42px 16px;text-align:center;color:#77786f;background:#fff;border:1px dashed #d9d1c3;border-radius:12px}
+@media(max-width:420px){#cartPanel{padding-left:12px;padding-right:12px}.cart-row{gap:10px;padding:10px}.cart-thumb{flex-basis:72px;width:72px;height:72px}.cart-product-name{font-size:1rem}}
 </style>
 </head>
 <body>
@@ -450,19 +472,18 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 <footer><a href="#" data-modal="pdesc" data-i="foot_p"></a><a href="#" data-modal="tdesc" data-i="foot_t"></a><p>© PRASANN</p></footer>
 
 <aside id="cartPanel">
-<h2 data-i="cart"></h2><div id="cartItems"></div><p><b id="tot"></b></p>
-<label><span data-i="note"></span><textarea id="note" rows="2"></textarea></label>
-<p class="small" data-i="waInfo"></p>
-<button class="btn" id="wa" data-i="wa" disabled type="button"></button>
-<button class="hb" id="clear" style="color:var(--g);border-color:var(--g)" data-i="clear" type="button"></button>
-</aside>
-
-<!-- Wishlist -->
-<aside id="wishlistPanel" class="side-panel" hidden>
-<div class="side-inner">
-<div class="panel-head"><h2 data-i="wishlistTitle"></h2><button type="button" data-close="wishlistPanel" data-i="close"></button></div>
-<div id="wishlistItems"></div>
-</div>
+  <div class="cart-shell">
+    <div class="cart-head">
+      <div><p class="cart-kicker">PRASANN · YOUR SELECTION</p><h2 data-i="cart"></h2></div>
+      <button class="cart-close" type="button" data-close="cartPanel" aria-label="Close cart">×</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-summary"><b id="tot"></b></div>
+    <label class="cart-note"><span data-i="note"></span><textarea id="note" rows="2"></textarea></label>
+    <p class="small" data-i="waInfo"></p>
+    <button class="btn cart-checkout" id="wa" data-i="wa" disabled type="button"></button>
+    <button class="hb cart-clear" id="clear" style="color:var(--g);border-color:var(--g)" data-i="clear" type="button"></button>
+  </div>
 </aside>
 
 <!-- Account -->
@@ -487,7 +508,6 @@ footer{padding:28px 16px 96px;background:#1c3827;font-size:.85rem}
 <button type="button" data-nav="home" class="active"><span class="nav-icon">⌂</span><span data-i="navHome">Home</span></button>
 <button type="button" data-nav="shop"><span class="nav-icon">🛍️</span><span data-i="navShop">Shop</span></button>
 <button type="button" data-nav="cart"><span class="nav-icon">🛒</span><span data-i="navCart">Cart</span></button>
-<button type="button" data-nav="wishlist"><span class="nav-icon">♡</span><span data-i="navWishlist">Wishlist</span></button>
 <button type="button" data-nav="account"><span class="nav-icon">👤</span><span data-i="navAccount">Account</span></button>
 </nav>
 </div>
