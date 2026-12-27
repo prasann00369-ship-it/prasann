@@ -39,12 +39,12 @@ const T = {
     saveProfile:'Save Profile',cancel:'Cancel',
     editProfile:'Edit Profile',
     accountHello:'Welcome back,',accountOverview:'YOUR PRASANN ACCOUNT',accountDetails:'PROFILE DETAILS',accountMenu:'ACCOUNT SERVICES',
-    accountCart:'My Cart',accountCartDesc:'Review items saved in your cart',accountOrders:'Orders & Enquiries',accountOrdersDesc:'Ask PRASANN about an order or enquiry',
+    accountCart:'My Cart',accountCartDesc:'Review items saved in your cart',accountOrders:'Your Orders',accountOrdersDesc:'Track your PRASANN order status',
     accountAddress:'Delivery Address',accountAddressDesc:'View or update your saved address',accountReviews:'Product Reviews',accountReviewsDesc:'Explore products and customer feedback',
     accountSupport:'Help & Support',accountSupportDesc:'Chat with our customer support team',accountPrivacy:'Privacy Policy',accountPrivacyDesc:'How your details are used',
     accountTerms:'Terms of Use',accountTermsDesc:'Important information about enquiries',accountLogout:'Log Out',accountLogoutDesc:'Sign out on this device',
     accountGuestTitle:'Your PRASANN account',accountGuestText:'Register to view your profile and use account services.',accountRegister:'Register / Sign in',
-    accountLocalNote:'Your profile is currently saved only in this browser on this device. Order history and cross-device account sync are not enabled yet.',
+    accountLocalNote:'Order tracking is saved in this browser on this device. Keep this browser data to check your order status later.',
     accountNoOrders:'Orders are currently handled as WhatsApp enquiries. Contact PRASANN for an update.',logoutConfirm:'Are you sure you want to log out on this device?',
     saved:'Profile saved in this browser.',
     localProfileNote:'Profile changes are stored in this browser only. Secure login and cross-device sync need a backend.',
@@ -90,12 +90,12 @@ const T = {
     saveProfile:'प्रोफ़ाइल सेव करें',cancel:'रद्द करें',
     editProfile:'प्रोफ़ाइल एडिट करें',
     accountHello:'वापसी पर स्वागत है,',accountOverview:'आपका PRASANN अकाउंट',accountDetails:'प्रोफ़ाइल की जानकारी',accountMenu:'अकाउंट सेवाएँ',
-    accountCart:'मेरा कार्ट',accountCartDesc:'कार्ट में सेव किए प्रोडक्ट देखें',accountOrders:'ऑर्डर और पूछताछ',accountOrdersDesc:'ऑर्डर या पूछताछ के बारे में प्रसन्न से बात करें',
+    accountCart:'मेरा कार्ट',accountCartDesc:'कार्ट में सेव किए प्रोडक्ट देखें',accountOrders:'Your Orders',accountOrdersDesc:'अपने PRASANN ऑर्डर का स्टेटस देखें',
     accountAddress:'डिलीवरी पता',accountAddressDesc:'अपना सेव किया हुआ पता देखें या बदलें',accountReviews:'प्रोडक्ट रिव्यू',accountReviewsDesc:'प्रोडक्ट और ग्राहकों की राय देखें',
     accountSupport:'मदद और सहायता',accountSupportDesc:'हमारी सहायता टीम से बात करें',accountPrivacy:'गोपनीयता नीति',accountPrivacyDesc:'आपकी जानकारी का उपयोग कैसे होता है',
     accountTerms:'उपयोग की शर्तें',accountTermsDesc:'ऑर्डर पूछताछ से जुड़ी ज़रूरी जानकारी',accountLogout:'लॉग आउट',accountLogoutDesc:'इस डिवाइस से साइन आउट करें',
     accountGuestTitle:'आपका PRASANN अकाउंट',accountGuestText:'अपनी प्रोफ़ाइल और अकाउंट सेवाओं के लिए रजिस्टर करें।',accountRegister:'रजिस्टर / साइन इन',
-    accountLocalNote:'आपकी प्रोफ़ाइल अभी केवल इसी डिवाइस के इस ब्राउज़र में सेव है। ऑर्डर हिस्ट्री और अलग-अलग डिवाइस पर अकाउंट सिंक अभी उपलब्ध नहीं हैं।',
+    accountLocalNote:'ऑर्डर ट्रैकिंग इसी डिवाइस के इस ब्राउज़र में सेव रहती है। बाद में स्टेटस देखने के लिए ब्राउज़र डेटा न मिटाएँ।',
     accountNoOrders:'फिलहाल ऑर्डर WhatsApp पूछताछ के रूप में लिए जाते हैं। जानकारी के लिए प्रसन्न से संपर्क करें।',logoutConfirm:'क्या आप इस डिवाइस से लॉग आउट करना चाहते हैं?',
     saved:'प्रोफ़ाइल इस ब्राउज़र में सेव हो गई।',
     localProfileNote:'प्रोफ़ाइल केवल इसी ब्राउज़र में सेव होती है। सुरक्षित लॉगिन और दूसरे डिवाइस पर सिंक के लिए बैकएंड चाहिए।',
@@ -121,6 +121,7 @@ let selectedCategory = null;
 const STORE = {
   user:'prasann_profile_v1',
   cart:'prasann_cart_v1',
+  orders:'prasann_order_tracking_v1',
   lang:'prasann_language_v1'
 };
 
@@ -272,6 +273,56 @@ function waUrl(message) {
   const number = String(CFG.WHATSAPP || '918448047203').replace(/\D/g, '');
   return 'https://wa.me/' + number + '?text=' + encodeURIComponent(message);
 }
+
+function createTrackingToken() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => b.toString(16).padStart(2,'0')).join('');
+}
+function orderGatewayUrl() {
+  return CFG.SUPABASE_URL.replace(/\/+$/, '') + '/functions/v1/order-gateway';
+}
+async function gatewayRequest(payload) {
+  const response = await fetch(orderGatewayUrl(), {
+    method:'POST',
+    headers:{'Content-Type':'application/json',apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY},
+    body:JSON.stringify(payload)
+  });
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.error || 'Order service is unavailable.');
+  return data;
+}
+function readOrderTokens() {
+  const rows = readStore(STORE.orders, []);
+  return Array.isArray(rows) ? rows.filter(x=>x&&x.id&&x.token).slice(-30) : [];
+}
+async function loadCustomerOrders() {
+  const box=$('#customerOrdersBox'), list=$('#customerOrdersList');
+  if(!box||!list||!user)return;
+  box.hidden=false;
+  list.innerHTML='<p class="small">'+(lang==='hi'?'ऑर्डर लोड हो रहे हैं…':'Loading your orders…')+'</p>';
+  const saved=readOrderTokens();
+  if(!saved.length){
+    list.innerHTML='<div class="customer-order-empty">'+(lang==='hi'?'अभी कोई ऑर्डर नहीं है। कार्ट से WhatsApp पर ऑर्डर भेजें।':'No orders yet. Place an order from your cart using WhatsApp.')+'</div>';
+    return;
+  }
+  const rows=await Promise.all(saved.slice().reverse().map(async entry=>{
+    try{return (await gatewayRequest({action:'status',order_id:entry.id,tracking_token:entry.token})).order;}
+    catch(_){return {id:entry.id,status:'unavailable',created_at:null,items:[],total:0};}
+  }));
+  list.innerHTML=rows.map(order=>{
+    const state=order.status;
+    const label=state==='confirmed'?(lang==='hi'?'ऑर्डर कन्फर्म':'Order Confirmed'):
+      state==='rejected'?(lang==='hi'?'ऑर्डर रिजेक्ट':'Order Rejected'):
+      state==='pending'?(lang==='hi'?'पेंडिंग':'Pending'):(lang==='hi'?'स्टेटस उपलब्ध नहीं':'Status unavailable');
+    const stateClass=state==='confirmed'?'confirmed':state==='rejected'?'rejected':'pending';
+    const items=(order.items||[]).map(item=>'<div class="customer-order-item"><span>'+escapeHTML(item.name)+' · '+escapeHTML(item.pack)+' × '+escapeHTML(item.quantity)+'</span><b>'+money(item.line_total||0)+'</b></div>').join('');
+    const date=order.created_at?new Date(order.created_at).toLocaleString(lang==='hi'?'hi-IN':'en-IN'):'';
+    return '<article class="customer-order-card"><div class="customer-order-head"><b>PRASANN · #'+escapeHTML(String(order.id).slice(0,8).toUpperCase())+'</b><span class="customer-order-status '+stateClass+'">'+label+'</span></div><div class="customer-order-items">'+items+'</div><div class="customer-order-total"><span>'+(lang==='hi'?'कुल':'Total')+'</span><b>'+money(order.total||0)+'</b></div>'+(date?'<p class="customer-order-date">'+escapeHTML(date)+'</p>':'')+(order.note?'<p class="customer-order-note">'+escapeHTML(order.note)+'</p>':'')+'</article>';
+  }).join('');
+}
+
 
 /* Supabase helpers */
 
@@ -993,6 +1044,7 @@ function renderAccount() {
         <button type="button" class="account-action" data-account-action="terms"><span class="account-action-icon">▧</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountTerms'))}</span><span class="account-action-desc">${escapeHTML(t('accountTermsDesc'))}</span></span><span class="account-action-arrow">›</span></button>
         <button type="button" class="account-action danger" data-account-action="logout"><span class="account-action-icon">↪</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountLogout'))}</span><span class="account-action-desc">${escapeHTML(t('accountLogoutDesc'))}</span></span><span class="account-action-arrow">›</span></button>
       </div>
+      <section id="customerOrdersBox" class="customer-orders" hidden><div class="customer-orders-heading"><h3>${escapeHTML(t('accountOrders'))}</h3><button type="button" class="customer-order-refresh" id="refreshCustomerOrders">↻ ${lang==='hi'?'रिफ्रेश':'Refresh'}</button></div><div id="customerOrdersList" class="customer-orders-list"></div></section>
       <p class="account-footnote">${escapeHTML(t('accountLocalNote'))}</p>
     </div>`;
   const editButton = $('#editProfileBtn');
@@ -1261,9 +1313,7 @@ return;
         if (site) site.hidden = true;
         window.scrollTo({top:0,behavior:'smooth'});
       } else if (action === 'orders') {
-        const number = String(CFG.WHATSAPP || '918448047203').replace(/\D/g, '');
-        const message = encodeURIComponent('Hello PRASANN, I would like to ask about my order / enquiry.');
-        window.open('https://wa.me/' + number + '?text=' + message, '_blank', 'noopener');
+        loadCustomerOrders();
       } else if (action === 'reviews') {
         closePanels();
         const shopPage = $('#shopPage');
@@ -1343,17 +1393,29 @@ return;
   }
 
   if ($('#wa')) {
-    $('#wa').onclick = () => {
-      if (!user || !cart.length) {
-        alert('Please register and add products to your cart.');
-        return;
-      }
-
-      window.open(
-        waUrl(buildMsg(user, cart, $('#note') ? $('#note').value.trim() : '')),
-        '_blank',
-        'noopener'
-      );
+    $('#wa').onclick = async () => {
+      if (!user || !cart.length) return alert('Please register and add products to your cart.');
+      if (!supabaseReady()) return alert('Order service is not connected. Please try again later.');
+      const orderTab=window.open('about:blank','_blank');
+      const token=createTrackingToken();
+      const orderItems=cart.map(item=>{
+        const p=PRODUCTS.find(x=>String(x.id)===String(item.id));
+        if(!p||!lineOk(item))return null;
+        const unit=packUnitPrice(p,item.g);
+        if(unit===null)return null;
+        return {name:getProductName(p),pack:packLabel(item.g),quantity:Math.max(1,Number(item.q)||1),unit_price:unit};
+      }).filter(Boolean);
+      if(!orderItems.length){if(orderTab)orderTab.close();return alert(t('checkoutBlocked'));}
+      const button=$('#wa');button.disabled=true;button.textContent=lang==='hi'?'ऑर्डर सेव हो रहा है…':'Saving order…';
+      try{
+        const result=await gatewayRequest({action:'create',tracking_token:token,customer:{name:user.name,mobile:user.mobile,email:user.email,address:user.addr},items:orderItems,note:$('#note')?$('#note').value.trim():''});
+        const order=result.order;const saved=readOrderTokens();saved.push({id:order.id,token});saveStore(STORE.orders,saved.slice(-30));
+        const message=buildMsg(user,cart,$('#note')?$('#note').value.trim():'')+'\n\nOrder Reference: '+order.id;
+        const destination=waUrl(message);
+        if(orderTab){orderTab.opener=null;orderTab.location.href=destination;}else window.location.href=destination;
+        cart=[];saveStore(STORE.cart,cart);render();
+      }catch(error){if(orderTab)orderTab.close();console.error('Order save failed:',error);alert((lang==='hi'?'ऑर्डर सेव नहीं हुआ: ':'Order could not be saved: ')+error.message);}
+      finally{button.disabled=false;button.textContent=t('wa');renderCart();}
     };
   }
 
@@ -1466,6 +1528,9 @@ return;
       alert(t('saved'));
     });
   }
+
+  if ($('#refreshCustomerOrders')) $('#refreshCustomerOrders').onclick=loadCustomerOrders;
+  window.setInterval(()=>{const panel=$('#customerOrdersBox');if(panel&&!panel.hidden)loadCustomerOrders();},15000);
 
   if ($('#cancelEdit')) {
     $('#cancelEdit').onclick = () => {
