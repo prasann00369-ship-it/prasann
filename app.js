@@ -33,12 +33,11 @@ const T = {
     pdesc:'Privacy Policy: details must be completed by the owner before launch.',
     tdesc:'Orders are enquiries and require confirmation by PRASANN.',
     close:'Close',items:'Items',
-    wishlistTitle:'My Wishlist',accountTitle:'My Account',
+    accountTitle:'My Account',
     navHome:'Home',navShop:'Shop',navCart:'Cart',
-    navWishlist:'Wishlist',navAccount:'Account',
+    navAccount:'Account',
     saveProfile:'Save Profile',cancel:'Cancel',
-    editProfile:'Edit Profile',emptyWishlist:'Your wishlist is empty.',
-    addWish:'♡ Add to Wishlist',removeWish:'♥ Remove from Wishlist',
+    editProfile:'Edit Profile',
     saved:'Profile saved in this browser.',
     localProfileNote:'Profile changes are stored in this browser only. Secure login and cross-device sync need a backend.',
     added:'Added to cart',priceWait:'Price not confirmed',
@@ -77,12 +76,11 @@ const T = {
     pdesc:'गोपनीयता नीति: लॉन्च से पहले मालिक द्वारा विवरण पूरे किए जाने चाहिए।',
     tdesc:'ऑर्डर केवल पूछताछ हैं और प्रसन्न की पुष्टि आवश्यक है।',
     close:'बंद करें',items:'आइटम',
-    wishlistTitle:'मेरी विशलिस्ट',accountTitle:'मेरा अकाउंट',
+    accountTitle:'मेरा अकाउंट',
     navHome:'होम',navShop:'शॉप',navCart:'कार्ट',
-    navWishlist:'विशलिस्ट',navAccount:'अकाउंट',
+    navAccount:'अकाउंट',
     saveProfile:'प्रोफ़ाइल सेव करें',cancel:'रद्द करें',
-    editProfile:'प्रोफ़ाइल एडिट करें',emptyWishlist:'आपकी विशलिस्ट खाली है।',
-    addWish:'♡ विशलिस्ट में जोड़ें',removeWish:'♥ विशलिस्ट से हटाएँ',
+    editProfile:'प्रोफ़ाइल एडिट करें',
     saved:'प्रोफ़ाइल इस ब्राउज़र में सेव हो गई।',
     localProfileNote:'प्रोफ़ाइल केवल इसी ब्राउज़र में सेव होती है। सुरक्षित लॉगिन और दूसरे डिवाइस पर सिंक के लिए बैकएंड चाहिए।',
     added:'कार्ट में जोड़ दिया गया',priceWait:'कीमत की पुष्टि बाकी है',
@@ -107,7 +105,6 @@ let selectedCategory = null;
 const STORE = {
   user:'prasann_profile_v1',
   cart:'prasann_cart_v1',
-  wishlist:'prasann_wishlist_v1',
   lang:'prasann_language_v1'
 };
 
@@ -126,13 +123,11 @@ function saveStore(key, value) {
 }
 
 let cart = readStore(STORE.cart, []);
-let wishlist = readStore(STORE.wishlist, []);
 let user = readStore(STORE.user, null);
 lang = readStore(STORE.lang, 'en');
 
 if (!['en','hi'].includes(lang)) lang = 'en';
 if (!Array.isArray(cart)) cart = [];
-if (!Array.isArray(wishlist)) wishlist = [];
 
 const $ = s => document.querySelector(s);
 const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
@@ -798,7 +793,6 @@ function renderProducts() {
   }
 
   box.innerHTML = list.map(p => {
-    const saved = wishlist.some(id => String(id) === String(p.id));
     const name = getProductName(p);
     const description = getProductDescription(p);
     const packs = p.packOptions || [];
@@ -870,14 +864,6 @@ function renderProducts() {
           ${escapeHTML(t('add'))}
         </button>
 
-        <button
-          type="button"
-          class="wish-btn ${saved ? 'saved' : ''}"
-          data-wish="${escapeHTML(p.id)}"
-        >
-          ${escapeHTML(saved ? t('removeWish') : t('addWish'))}
-        </button>
-
         ${renderProductReviews(p.id)}
       </article>
     `;
@@ -891,13 +877,12 @@ function renderCart() {
   const box = $('#cartItems');
   const totalBox = $('#tot');
   const waButton = $('#wa');
-
   if (!count || !box || !totalBox || !waButton) return;
 
-  count.textContent = cart.reduce((sum, item) => sum + Number(item.q || 0), 0);
+  count.textContent = cart.reduce((sum, item) => sum + Math.max(0, Number(item.q) || 0), 0);
 
   if (!cart.length) {
-    box.innerHTML = `<p>${escapeHTML(t('empty'))}</p>`;
+    box.innerHTML = `<div class="cart-empty">${escapeHTML(t('empty'))}</div>`;
     totalBox.textContent = '';
     waButton.disabled = true;
     return;
@@ -905,65 +890,46 @@ function renderCart() {
 
   let total = 0;
   let allPriced = true;
-
   box.innerHTML = cart.map((item, index) => {
     const p = PRODUCTS.find(x => String(x.id) === String(item.id));
     if (!p) return '';
-
     const pack = findPack(p, item.g);
     if (!pack) return '';
 
     const unit = packUnitPrice(p, item.g);
     const quantity = Math.max(1, Number(item.q) || 1);
-    const priced = unit !== null;
-    let detail = t('priceWait');
+    const name = getProductName(p);
+    const image = p.image_url
+      ? `<img class="cart-thumb" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(name)}" loading="lazy">`
+      : `<div class="cart-thumb cart-thumb-placeholder">PRASANN</div>`;
+    let priceText = t('priceWait');
 
-    if (priced) {
+    if (unit !== null) {
       const lineTotal = unit * quantity;
       total += lineTotal;
-      detail = `${money(unit)} × ${quantity} = ${money(lineTotal)}`;
+      priceText = `${money(unit)} × ${quantity} = ${money(lineTotal)}`;
     } else {
       allPriced = false;
     }
 
-    return `<div class="line">
-      <div><b>${escapeHTML(getProductName(p))}</b><br>
-      ${escapeHTML(packLabel(item.g))} · ${escapeHTML(detail)}</div>
-      <div>
-        <button type="button" class="sm" data-qty="${index}" data-delta="-1">−</button>
-        <button type="button" class="sm" data-qty="${index}" data-delta="1">+</button>
-        <button type="button" class="sm" data-remove="${index}">${escapeHTML(t('remove'))}</button>
+    return `<article class="cart-row">
+      ${image}
+      <div class="cart-info">
+        <h3 class="cart-product-name">${escapeHTML(name)}</h3>
+        <p class="cart-pack">${escapeHTML(packLabel(item.g))}</p>
+        <p class="cart-price">${escapeHTML(priceText)}</p>
+        <div class="cart-controls">
+          <button type="button" class="cart-qty-btn" data-qty="${index}" data-delta="-1" aria-label="Decrease quantity">−</button>
+          <span class="cart-qty">${quantity}</span>
+          <button type="button" class="cart-qty-btn" data-qty="${index}" data-delta="1" aria-label="Increase quantity">+</button>
+          <button type="button" class="cart-remove" data-remove="${index}">${escapeHTML(t('remove'))}</button>
+        </div>
       </div>
-    </div>`;
+    </article>`;
   }).join('');
 
-  totalBox.textContent = allPriced
-    ? t('total') + ': ' + money(total)
-    : t('priceWait');
-
-  waButton.disabled = !user || !cart.length;
-}
-
-function renderWishlist() {
-  const box = $('#wishlistItems');
-  if (!box) return;
-
-  if (!wishlist.length) {
-    box.innerHTML = `<p>${escapeHTML(t('emptyWishlist'))}</p>`;
-    return;
-  }
-
-  box.innerHTML = wishlist.map(id => {
-    const p = PRODUCTS.find(x => String(x.id) === String(id));
-    if (!p) return '';
-
-    return `<div class="item-card">
-      <h3>${escapeHTML(getProductName(p))}</h3>
-      <p>${escapeHTML(getProductDescription(p))}</p>
-      <button type="button" class="btn" data-wish-addcart="${escapeHTML(p.id)}">${escapeHTML(t('add'))}</button>
-      <button type="button" class="hb" data-wish-remove="${escapeHTML(p.id)}">${escapeHTML(t('remove'))}</button>
-    </div>`;
-  }).join('');
+  totalBox.textContent = allPriced ? t('total') + ': ' + money(total) : t('priceWait');
+  waButton.disabled = !user || !cart.length || !allPriced;
 }
 
 function renderAccount() {
@@ -994,7 +960,6 @@ function render() {
   renderCategories();
   renderProducts();
   renderCart();
-  renderWishlist();
   renderAccount();
   renderStories();
 }
@@ -1043,7 +1008,7 @@ function addToCart(id, grams) {
 }
 
 function showPanel(id) {
-  ['cartPanel','wishlistPanel','accountPanel'].forEach(panelId => {
+  ['cartPanel','accountPanel'].forEach(panelId => {
     const panel = $('#' + panelId);
     if (!panel) return;
 
@@ -1057,7 +1022,6 @@ function showPanel(id) {
   document.querySelectorAll('[data-nav]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.nav === ({
       cartPanel:'cart',
-      wishlistPanel:'wishlist',
       accountPanel:'account'
     }[id] || id));
   });
@@ -1065,11 +1029,9 @@ function showPanel(id) {
 
 function closePanels() {
   const cartPanel = $('#cartPanel');
-  const wishPanel = $('#wishlistPanel');
   const accountPanel = $('#accountPanel');
 
   if (cartPanel) cartPanel.classList.remove('open');
-  if (wishPanel) wishPanel.hidden = true;
   if (accountPanel) accountPanel.hidden = true;
 
   document.querySelectorAll('[data-nav]').forEach(btn => {
@@ -1236,8 +1198,6 @@ if (dest === 'home') {
 
 } else if (dest === 'cart') {
   showPanel('cartPanel');
-} else if (dest === 'wishlist') {
-  showPanel('wishlistPanel');
 } else if (dest === 'account') {
   showPanel('accountPanel');
 }
@@ -1255,27 +1215,13 @@ return;
       return;
     }
 
-    const wish = target.closest('[data-wish]');
-    if (wish) {
-      const id = wish.dataset.wish;
-
-      wishlist = wishlist.some(x => String(x) === String(id))
-        ? wishlist.filter(x => String(x) !== String(id))
-        : [...wishlist, id];
-
-      saveStore(STORE.wishlist, wishlist);
-      render();
-      return;
-    }
-
     const qty = target.closest('[data-qty]');
     if (qty) {
       const i = Number(qty.dataset.qty);
       const delta = Number(qty.dataset.delta);
 
       if (cart[i]) {
-        cart[i].q += delta;
-        if (cart[i].q <= 0) cart.splice(i, 1);
+        cart[i].q = Math.max(1, (Number(cart[i].q) || 1) + delta);
         saveStore(STORE.cart, cart);
         render();
       }
@@ -1290,23 +1236,6 @@ return;
       return;
     }
 
-    const wishRemove = target.closest('[data-wish-remove]');
-    if (wishRemove) {
-      wishlist = wishlist.filter(id => String(id) !== String(wishRemove.dataset.wishRemove));
-      saveStore(STORE.wishlist, wishlist);
-      render();
-      return;
-    }
-
-    const wishAdd = target.closest('[data-wish-addcart]');
-    if (wishAdd) {
-      const id = wishAdd.dataset.wishAddcart;
-      const p = PRODUCTS.find(x => String(x.id) === String(id));
-      const firstPack = p && p.packOptions && p.packOptions[0];
-
-      if (firstPack) addToCart(id, firstPack.grams);
-      else msgNoPack();
-    }
   });
 
   function msgNoPack() {
