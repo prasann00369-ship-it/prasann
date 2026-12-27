@@ -125,17 +125,9 @@ button.l{background:transparent;border:1px solid white;margin:0}
     <label>Password / पासवर्ड</label>
     <input id="pw" type="password" autocomplete="current-password">
     <button type="button" onclick="login()">Login</button>
-    <button type="button" class="l" style="margin-top:10px;background:transparent;color:var(--g);padding:8px 0" onclick="forgotPassword(); return false;">Forgot Password? / पासवर्ड भूल गए?</button>
+
   </div>
 
-  <div id="resetBox" class="card hide">
-    <h2>Set New Password / नया पासवर्ड</h2>
-    <label>New Password / नया पासवर्ड</label>
-    <input id="newPw" type="password" autocomplete="new-password" minlength="8" placeholder="कम से कम 8 अक्षर">
-    <label>Confirm Password / पासवर्ड दोबारा लिखें</label>
-    <input id="confirmPw" type="password" autocomplete="new-password" minlength="8">
-    <button type="button" onclick="saveNewPassword()">Update Password / पासवर्ड बदलें</button>
-  </div>
 
   <div id="app" class="hide">
     <div class="tabs">
@@ -475,51 +467,10 @@ async function init(){
   }
 
   sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
-  sb.auth.onAuthStateChange((event,session)=>{
-    if(event==='PASSWORD_RECOVERY'){
-      $('login').classList.add('hide');
-      $('resetBox').classList.remove('hide');
-      $('app').classList.add('hide');
-      msg('नया पासवर्ड सेट करें।');
-    }
-  });
   const {data,error}=await sb.auth.getSession();
 
   if(error)return msg(error.message,true);
   if(data.session)await enter();
-}
-
-async function forgotPassword(){
-  try{
-    if(!sb)throw new Error('Supabase कनेक्शन तैयार नहीं है। पेज को Refresh करके दोबारा कोशिश करें।');
-    const email=$('em').value.trim();
-    if(!email)throw new Error('पहले अपना Admin Email भरें।');
-    const button=document.querySelector('#login button[onclick*="forgotPassword"]');
-    if(button){button.disabled=true;button.textContent='Sending reset link...';}
-    const redirectTo='https://prasann00369-ship-it.github.io/prasann/admin.html';
-    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
-    if(error)throw error;
-    msg('Reset link भेजने की रिक्वेस्ट सफल हुई। Inbox और Spam folder जाँचें।');
-  }catch(e){
-    msg('Reset link नहीं भेजा जा सका: '+(e.message||'कृपया दोबारा कोशिश करें।'),true);
-  }finally{
-    const button=document.querySelector('#login button[onclick*="forgotPassword"]');
-    if(button){button.disabled=false;button.textContent='Forgot Password? / पासवर्ड भूल गए?';}
-  }
-}
-
-async function saveNewPassword(){
-  const password=$('newPw').value;
-  const confirm=$('confirmPw').value;
-  if(password.length<8)return msg('पासवर्ड कम से कम 8 अक्षरों का रखें।',true);
-  if(password!==confirm)return msg('दोनों पासवर्ड एक जैसे नहीं हैं।',true);
-  const {error}=await sb.auth.updateUser({password});
-  if(error)return msg('पासवर्ड अपडेट नहीं हुआ: '+error.message,true);
-  $('resetBox').classList.add('hide');
-  $('login').classList.remove('hide');
-  $('pw').value='';
-  msg('पासवर्ड सफलतापूर्वक बदल गया। अब नए पासवर्ड से Login करें।');
-  await sb.auth.signOut();
 }
 
 async function login(){
