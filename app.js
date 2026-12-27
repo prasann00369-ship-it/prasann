@@ -1292,7 +1292,7 @@ if (typeof document !== 'undefined') (function () {
     if(!Number.isInteger(payload.rating)||payload.rating<1||payload.rating>5){message.textContent=lang==='hi'?'कृपया 1 से 5 स्टार चुनें।':'Please choose 1 to 5 stars.';return;}
     submit.disabled = true;
     try {
-      const response = await fetch(CFG.SUPABASE_URL.replace(/\\/+$/, '') + '/rest/v1/product_reviews', {
+      const response = await fetch(CFG.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/product_reviews', {
         method:'POST',
         headers:{...supabaseHeaders(),'Content-Type':'application/json','Prefer':'return=minimal'},
         body:JSON.stringify(payload)
