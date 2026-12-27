@@ -309,7 +309,7 @@ async function loadCustomerOrders() {
   if(refreshButton)refreshButton.onclick=loadCustomerOrders;
   const saved=readOrderTokens();
   if(!saved.length){
-    list.innerHTML='<div class="customer-order-empty">'+(lang==='hi'?'अभी कोई ऑर्डर नहीं है। कार्ट से WhatsApp पर ऑर्डर भेजें।':'No orders yet. Place an order from your cart using WhatsApp.')+'</div>';
+    list.innerHTML='<div class="customer-order-empty">'+(lang==='hi'?'अभी कोई वेबसाइट ऑर्डर नहीं है। WhatsApp ऑर्डर यहाँ नहीं दिखेंगे।':'No website orders yet. WhatsApp orders are handled separately in chat.')+'</div>';
     return;
   }
   const rows=await Promise.all(saved.slice().reverse().map(async entry=>{
@@ -320,7 +320,7 @@ async function loadCustomerOrders() {
     const state=order.status;
     const label=state==='confirmed'?(lang==='hi'?'ऑर्डर कन्फर्म':'Order Confirmed'):
       state==='rejected'?(lang==='hi'?'ऑर्डर रिजेक्ट':'Order Rejected'):
-      state==='pending'?(lang==='hi'?'पेंडिंग':'Pending'):(lang==='hi'?'स्टेटस उपलब्ध नहीं':'Status unavailable');
+      state==='pending'?(lang==='hi'?'आपके ऑर्डर की पुष्टि बाकी है':'Awaiting Confirmation'):(lang==='hi'?'स्टेटस उपलब्ध नहीं':'Status unavailable');
     const stateClass=state==='confirmed'?'confirmed':state==='rejected'?'rejected':'pending';
     const items=(order.items||[]).map(item=>'<div class="customer-order-item"><span>'+escapeHTML(item.name)+' · '+escapeHTML(item.pack)+' × '+escapeHTML(item.quantity)+'</span><b>'+money(item.line_total||0)+'</b></div>').join('');
     const date=order.created_at?new Date(order.created_at).toLocaleString(lang==='hi'?'hi-IN':'en-IN'):'';
@@ -1503,7 +1503,7 @@ return;
         const order=result.order;
         const saved=readOrderTokens();saved.push({id:order.id,token});saveStore(STORE.orders,saved.slice(-30));
         cart=[];saveStore(STORE.cart,cart);render();
-        alert(lang==='hi'?'आपका वेबसाइट ऑर्डर मिल गया है। PRASANN इसकी पुष्टि करेगा।':'Your website order has been received. PRASANN will review and confirm it.');
+        alert(lang==='hi'?'आपका ऑर्डर मिल गया है। Your Orders में पुष्टि का स्टेटस देखें।':'Your order has been received. Check Your Orders for its confirmation status.');
         closePanels();
       }catch(error){
         console.error('Website order failed:',error);
