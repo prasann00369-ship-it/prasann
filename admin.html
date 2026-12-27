@@ -668,14 +668,23 @@ async function loadOrders(){
     const items=Array.isArray(o.items)?o.items:[];
     const itemHtml=items.map(it=>'<div class="order-item"><span>'+esc(it.name)+' · '+esc(it.pack)+' × '+esc(it.quantity)+'</span><b>₹'+Number(it.line_total||0).toFixed(2)+'</b></div>').join('');
     const date=o.created_at?new Date(o.created_at).toLocaleString('en-IN'):'';
-    return '<article class="order-card"><div class="order-card-head"><b>PRASANN · #'+esc(String(o.id).slice(0,8).toUpperCase())+'</b><span class="order-state '+status+'">'+label+'</span></div><p><b>'+esc(o.customer_name)+'</b><br>WhatsApp: '+esc(o.customer_mobile)+'<br>'+esc(o.customer_email||'')+'<br>'+esc(o.delivery_address)+'</p><div class="order-items">'+itemHtml+'</div><p><b>Total: ₹'+Number(o.total||0).toFixed(2)+'</b></p>'+(o.note?'<p class="note">Note: '+esc(o.note)+'</p>':'')+'<small class="note">'+esc(date)+'</small>'+(status==='pending'?'<div class="order-actions"><button class="s" onclick="setOrderStatus(\''+esc(o.id)+'\',\'confirmed\')">OK · Confirm Order</button><button class="d" onclick="setOrderStatus(\''+esc(o.id)+'\',\'rejected\')">NOT · Reject Order</button></div>':'')+'</article>';
+    return '<article class="order-card"><div class="order-card-head"><b>PRASANN · #'+esc(String(o.id).slice(0,8).toUpperCase())+'</b><span class="order-state '+status+'">'+label+'</span></div><p><b>'+esc(o.customer_name)+'</b><br>WhatsApp: '+esc(o.customer_mobile)+'<br>'+esc(o.customer_email||'')+'<br>'+esc(o.delivery_address)+'</p><div class="order-items">'+itemHtml+'</div><p><b>Total: ₹'+Number(o.total||0).toFixed(2)+'</b></p>'+(o.note?'<p class="note">Note: '+esc(o.note)+'</p>':'')+'<small class="note">'+esc(date)+'</small>'+(o.estimated_delivery_date?'<p><b>Expected Delivery:</b> '+esc(new Date(o.estimated_delivery_date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}))+'</p>':'')+(status==='pending'?'<div class="order-actions" style="display:block"><label style="display:block;margin:10px 0 6px">Delivery Date / डिलीवरी की तारीख<input type="date" id="delivery-date-'+esc(o.id)+'" min="'+new Date().toISOString().slice(0,10)+'" style="display:block;width:100%;padding:11px;border:1px solid #cfc8ba;border-radius:8px;background:white"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" onclick="setOrderStatus(\''+esc(o.id)+'\',\'confirmed\')">OK · Confirm Order</button><button class="d" onclick="setOrderStatus(\''+esc(o.id)+'\',\'rejected\')">NOT · Reject Order</button></div></div>':'')+'</article>';
   }).join('');
 }
 async function setOrderStatus(id,status){
   if(!['confirmed','rejected'].includes(status))return;
-  const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+  const changes={status,updated_at:new Date().toISOString()};
+  if(status==='confirmed'){
+    const deliveryDate=$('delivery-date-'+id)?.value;
+    if(!deliveryDate)return msg('पहले कैलेंडर से डिलीवरी की तारीख चुनें।',true);
+    if(deliveryDate<new Date().toISOString().slice(0,10))return msg('आज या भविष्य की तारीख चुनें।',true);
+    changes.estimated_delivery_date=deliveryDate;
+  }else{
+    changes.estimated_delivery_date=null;
+  }
+  const {error}=await sb.from('orders').update(changes).eq('id',id);
   if(error)return msg('Order status अपडेट नहीं हुआ: '+error.message,true);
-  msg(status==='confirmed'?'Order Confirmed ✅ ग्राहक के Your Orders में स्टेटस अपडेट हो गया।':'Order Rejected. ग्राहक के Your Orders में स्टेटस अपडेट हो गया।');
+  msg(status==='confirmed'?'Order Confirmed ✅ डिलीवरी की तारीख ग्राहक को दिखेगी।':'Order Rejected. ग्राहक के Your Orders में स्टेटस अपडेट हो गया।');
   await loadOrders();
 }
 
