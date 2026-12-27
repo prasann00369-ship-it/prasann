@@ -124,8 +124,8 @@ button.l{background:transparent;border:1px solid white;margin:0}
     <input id="em" type="email" autocomplete="username">
     <label>Password / पासवर्ड</label>
     <input id="pw" type="password" autocomplete="current-password">
-    <button onclick="login()">Login</button>
-    <button type="button" class="l" style="margin-top:10px;background:transparent;color:var(--g);padding:8px 0" onclick="forgotPassword()">Forgot Password? / पासवर्ड भूल गए?</button>
+    <button type="button" onclick="login()">Login</button>
+    <button type="button" class="l" style="margin-top:10px;background:transparent;color:var(--g);padding:8px 0" onclick="forgotPassword(); return false;">Forgot Password? / पासवर्ड भूल गए?</button>
   </div>
 
   <div id="resetBox" class="card hide">
@@ -134,7 +134,7 @@ button.l{background:transparent;border:1px solid white;margin:0}
     <input id="newPw" type="password" autocomplete="new-password" minlength="8" placeholder="कम से कम 8 अक्षर">
     <label>Confirm Password / पासवर्ड दोबारा लिखें</label>
     <input id="confirmPw" type="password" autocomplete="new-password" minlength="8">
-    <button onclick="saveNewPassword()">Update Password / पासवर्ड बदलें</button>
+    <button type="button" onclick="saveNewPassword()">Update Password / पासवर्ड बदलें</button>
   </div>
 
   <div id="app" class="hide">
@@ -490,13 +490,22 @@ async function init(){
 }
 
 async function forgotPassword(){
-  if(!sb)return msg('पहले config.js की जाँच करें।',true);
-  const email=$('em').value.trim();
-  if(!email)return msg('पहले अपना Admin Email भरें।',true);
-  const redirectTo='https://prasann00369-ship-it.github.io/prasann/admin.html';
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
-  if(error)return msg('Reset Email नहीं भेजा गया: '+error.message,true);
-  msg('अगर यह registered email है, तो password reset link भेज दिया गया है। Inbox और Spam folder जाँचें।');
+  try{
+    if(!sb)throw new Error('Supabase कनेक्शन तैयार नहीं है। पेज को Refresh करके दोबारा कोशिश करें।');
+    const email=$('em').value.trim();
+    if(!email)throw new Error('पहले अपना Admin Email भरें।');
+    const button=document.querySelector('#login button[onclick*="forgotPassword"]');
+    if(button){button.disabled=true;button.textContent='Sending reset link...';}
+    const redirectTo='https://prasann00369-ship-it.github.io/prasann/admin.html';
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+    if(error)throw error;
+    msg('Reset link भेजने की रिक्वेस्ट सफल हुई। Inbox और Spam folder जाँचें।');
+  }catch(e){
+    msg('Reset link नहीं भेजा जा सका: '+(e.message||'कृपया दोबारा कोशिश करें।'),true);
+  }finally{
+    const button=document.querySelector('#login button[onclick*="forgotPassword"]');
+    if(button){button.disabled=false;button.textContent='Forgot Password? / पासवर्ड भूल गए?';}
+  }
 }
 
 async function saveNewPassword(){
