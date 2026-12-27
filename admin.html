@@ -132,7 +132,7 @@ button.l{background:transparent;border:1px solid white;margin:0}
       <button id="t1" class="on" onclick="tab(1)">Products</button>
       <button id="t2" onclick="tab(2)">Home Content</button>
       <button id="t3" onclick="tab(3)">Reviews</button>
-      <button id="t4" onclick="tab(4)">Your Orders</button>
+      <button id="t4" onclick="tab(4)">Your Orders</button><button id="t5" onclick="tab(5)">Categories</button>
     </div>
 
     <div id="p1">
@@ -269,6 +269,7 @@ button.l{background:transparent;border:1px solid white;margin:0}
       </div>
     </div>
     <div id="p4" class="hide"><div class="card"><h2>📦 Your Orders / ग्राहकों के ऑर्डर</h2><p class="note">ग्राहक Cart से WhatsApp पर ऑर्डर भेजेगा तो वह यहाँ सेव होगा। Confirm या Reject करने पर ग्राहक की वेबसाइट पर स्टेटस अपडेट होगा। WhatsApp पर जवाब भेजने के लिए खुले चैट में Send दबाएँ।</p><button type="button" class="s" onclick="loadOrders()">↻ Refresh Orders</button><div id="orderList">ऑर्डर लोड हो रहे हैं...</div></div></div>
+    <div id="p5" class="hide"><div class="card"><h2>🖼️ Shop Category Images / श्रेणी की फोटो</h2><p class="note">हर श्रेणी की फोटो यहाँ से चुनें और सेव करें। सेव होने के बाद Shop Panel में वही फोटो दिखाई देगी।</p><div id="categoryImageList">श्रेणियाँ लोड हो रही हैं...</div></div></div>
   </div>
 </main>
 
@@ -282,10 +283,7 @@ const C=window.PRASANN_CONFIG;
 let sb=null,editId=null,editImg=null,prods=[],packCounter=0;
 const $=id=>document.getElementById(id);
 
-const CATEGORIES=[
-  'Snacks','Indian Meals','South Indian Meals',
-  'Fast Food','Sweets','Other Food'
-];
+const CATEGORIES=[{key:'snacks',name:'Snacks / स्नैक्स'},{key:'indian',name:'Indian Meals / भारतीय खाना'},{key:'south',name:'South Indian Meals / साउथ इंडियन'},{key:'fast',name:'Fast Food / फास्ट फूड'},{key:'sweets',name:'Sweets / मिठाइयाँ'}];
 
 function msg(text,bad=false){
   const el=$('msg');
@@ -301,9 +299,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
 }[c]));
 
 function tab(n){
-  $('p1').classList.toggle('hide',n!==1);$('p2').classList.toggle('hide',n!==2);$('p3').classList.toggle('hide',n!==3);$('p4').classList.toggle('hide',n!==4);
-  $('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('t3').className=n===3?'on':'';$('t4').className=n===4?'on':'';
-  if(n===3)loadReviews();if(n===4)loadOrders();
+  $('p1').classList.toggle('hide',n!==1);$('p2').classList.toggle('hide',n!==2);$('p3').classList.toggle('hide',n!==3);$('p4').classList.toggle('hide',n!==4);$('p5').classList.toggle('hide',n!==5);
+  $('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('t3').className=n===3?'on':'';$('t4').className=n===4?'on':'';$('t5').className=n===5?'on':'';
+  if(n===3)loadReviews();if(n===4)loadOrders();if(n===5)loadCategoryImages();
 }
 
 function addPack(data={}){
@@ -612,6 +610,21 @@ async function up(file,prefix){
   return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
+async function loadCategoryImages(){
+  const box=$('categoryImageList');if(!box||!sb)return;
+  box.textContent='श्रेणियों की फोटो लोड हो रही हैं...';
+  const {data,error}=await sb.from('category_images').select('category,image_url');
+  if(error){box.textContent='लोड नहीं हुआ: '+error.message+' — पहले category-images-setup.sql चलाएँ।';return;}
+  const images=Object.fromEntries((data||[]).map(x=>[x.category,x.image_url]));
+  box.innerHTML=CATEGORIES.map(c=>'<div class="section"><div class="section-head"><h3>'+esc(c.name)+'</h3></div><div class="row">'+(images[c.key]?'<img src="'+esc(images[c.key])+'" alt="">':'<div class="ph">No Image</div>')+'<div class="info"><b>'+(images[c.key]?'मौजूदा फोटो':'अभी फोटो नहीं लगी')+'</b><small>नई फोटो चुनकर Save करें</small></div></div><label>नई फोटो चुनें</label><input type="file" accept="image/*" id="catfile-'+c.key+'"><button class="s" type="button" onclick="saveCategoryImage(\''+c.key+'\')">फोटो सेव करें</button></div>').join('');
+}
+async function saveCategoryImage(key){
+  const category=CATEGORIES.find(c=>c.key===key);const file=$('catfile-'+key)?.files?.[0];
+  if(!category||!file)return msg('पहले फोटो चुनें।',true);
+  if(!file.type.startsWith('image/'))return msg('कृपया image फ़ाइल चुनें।',true);
+  try{const url=await up(file,'home');const {error}=await sb.from('category_images').upsert({category:key,image_url:url},{onConflict:'category'});if(error)throw error;msg(category.name+' की फोटो सेव हो गई ✅');await loadCategoryImages();}
+  catch(e){msg('फोटो सेव नहीं हुई: '+(e.message||e),true);}
+}
 async function loadOrders(){
   const box=$('orderList');if(!box||!sb)return;
   box.textContent='ऑर्डर लोड हो रहे हैं...';
