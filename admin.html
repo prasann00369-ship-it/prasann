@@ -642,7 +642,7 @@ async function saveShopBanner(id){
  if(!payload.title)return msg('मुख्य शीर्षक भरें।',true);const {error}=await sb.from('home_banners').upsert(payload,{onConflict:'id'});if(error)throw error;msg('स्लाइड '+id+' सेव हो गई ✅');await loadShopBannersAdmin();
  }catch(e){msg('बैनर सेव नहीं हुआ: '+(e.message||e),true);}
 }
-function loadCategoryImages(){
+async function loadCategoryImages(){
   const box=$('categoryImageList');if(!box||!sb)return;
   box.textContent='श्रेणियों की फोटो लोड हो रही हैं...';
   const {data,error}=await sb.from('category_images').select('category,image_url');
