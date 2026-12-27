@@ -302,6 +302,8 @@ async function loadCustomerOrders() {
   if(!box||!list||!user)return;
   box.hidden=false;
   list.innerHTML='<p class="small">'+(lang==='hi'?'ऑर्डर लोड हो रहे हैं…':'Loading your orders…')+'</p>';
+  const refreshButton=$('#refreshCustomerOrders');
+  if(refreshButton)refreshButton.onclick=loadCustomerOrders;
   const saved=readOrderTokens();
   if(!saved.length){
     list.innerHTML='<div class="customer-order-empty">'+(lang==='hi'?'अभी कोई ऑर्डर नहीं है। कार्ट से WhatsApp पर ऑर्डर भेजें।':'No orders yet. Place an order from your cart using WhatsApp.')+'</div>';
