@@ -132,7 +132,7 @@ button.l{background:transparent;border:1px solid white;margin:0}
       <button id="t1" class="on" onclick="tab(1)">Products</button>
       <button id="t2" onclick="tab(2)">Home Content</button>
       <button id="t3" onclick="tab(3)">Reviews</button>
-      <button id="t4" onclick="tab(4)">Your Orders</button><button id="t5" onclick="tab(5)">Categories</button>
+      <button id="t4" onclick="tab(4)">Your Orders</button><button id="t5" onclick="tab(5)">Categories</button><button id="t6" onclick="tab(6)">Offers & Banners</button>
     </div>
 
     <div id="p1">
@@ -270,6 +270,7 @@ button.l{background:transparent;border:1px solid white;margin:0}
     </div>
     <div id="p4" class="hide"><div class="card"><h2>📦 Your Orders / ग्राहकों के ऑर्डर</h2><p class="note">ग्राहक Cart से WhatsApp पर ऑर्डर भेजेगा तो वह यहाँ सेव होगा। Confirm या Reject करने पर ग्राहक की वेबसाइट पर स्टेटस अपडेट होगा। WhatsApp पर जवाब भेजने के लिए खुले चैट में Send दबाएँ।</p><button type="button" class="s" onclick="loadOrders()">↻ Refresh Orders</button><div id="orderList">ऑर्डर लोड हो रहे हैं...</div></div></div>
     <div id="p5" class="hide"><div class="card"><h2>🖼️ Shop Category Images / श्रेणी की फोटो</h2><p class="note">हर श्रेणी की फोटो यहाँ से चुनें और सेव करें। सेव होने के बाद Shop Panel में वही फोटो दिखाई देगी।</p><div id="categoryImageList">श्रेणियाँ लोड हो रही हैं...</div></div></div>
+    <div id="p6" class="hide"><div class="card"><h2>🎉 Offers & Shop Banners / ऑफर और बैनर</h2><p class="note">Shop Panel में “Discover PRASANN” वाले स्लाइडर की 3 फोटो और ऑफर यहाँ से बदलें। अपनी फोटो, शीर्षक, ऑफर की जानकारी और बटन का टेक्स्ट डालें।</p><div id="bannerAdminList">बैनर लोड हो रहे हैं...</div></div></div>
   </div>
 </main>
 
@@ -299,9 +300,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
 }[c]));
 
 function tab(n){
-  $('p1').classList.toggle('hide',n!==1);$('p2').classList.toggle('hide',n!==2);$('p3').classList.toggle('hide',n!==3);$('p4').classList.toggle('hide',n!==4);$('p5').classList.toggle('hide',n!==5);
-  $('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('t3').className=n===3?'on':'';$('t4').className=n===4?'on':'';$('t5').className=n===5?'on':'';
-  if(n===3)loadReviews();if(n===4)loadOrders();if(n===5)loadCategoryImages();
+ for(let i=1;i<=6;i++){if($('p'+i))$('p'+i).classList.toggle('hide',n!==i);if($('t'+i))$('t'+i).className=n===i?'on':'';}
+ if(n===3)loadReviews();if(n===4)loadOrders();if(n===5)loadCategoryImages();if(n===6)loadShopBannersAdmin();
 }
 
 function addPack(data={}){
@@ -610,7 +610,25 @@ async function up(file,prefix){
   return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
-async function loadCategoryImages(){
+async const DEFAULT_BANNERS=[
+{id:1,kicker:'PRASANN COLLECTION',title:'Pure Taste ❤️ Pure Happiness',description:'Everyday moments, made more delightful.',button_text:'EXPLORE THE COLLECTION'},
+{id:2,kicker:'MADE FOR YOUR MOMENTS',title:'हर सफर का साथी',description:'A little taste of happiness, wherever life takes you.',button_text:'DISCOVER PRASANN'},
+{id:3,kicker:'A TASTE TO REMEMBER',title:'Thoughtful taste. Beautiful moments.',description:'Explore the PRASANN range of snacks and favourites.',button_text:'SHOP PRASANN'}
+];
+async function loadShopBannersAdmin(){
+ const box=$('bannerAdminList');if(!box||!sb)return;box.textContent='बैनर लोड हो रहे हैं...';
+ const {data,error}=await sb.from('home_banners').select('*').order('id');if(error){box.textContent='लोड नहीं हुआ: '+error.message;return;}
+ const rows=Object.fromEntries((data||[]).map(x=>[x.id,x]));
+ box.innerHTML=DEFAULT_BANNERS.map(d=>{const b=rows[d.id]||d;return '<div class="section"><div class="section-head"><h3>स्लाइड '+d.id+'</h3></div><div class="row">'+(b.image_url?'<img src="'+esc(b.image_url)+'" alt="">':'<div class="ph">No Image</div>')+'<div class="info"><b>'+(b.image_url?'मौजूदा फोटो':'अभी फोटो नहीं लगी')+'</b><small>नई ऑफर/बैनर फोटो चुनें</small></div></div><label>बैनर फोटो / Offer Image</label><input type="file" accept="image/*" id="banner-file-'+d.id+'"><label>ऊपर छोटी लाइन / Kicker</label><input id="banner-kicker-'+d.id+'" maxlength="70" value="'+esc(b.kicker||'')+'"><label>मुख्य शीर्षक / Offer Title</label><input id="banner-title-'+d.id+'" maxlength="100" value="'+esc(b.title||'')+'"><label>ऑफर की जानकारी / Description</label><textarea id="banner-desc-'+d.id+'" rows="2" maxlength="220">'+esc(b.description||'')+'</textarea><label>बटन पर लिखा टेक्स्ट</label><input id="banner-button-'+d.id+'" maxlength="45" value="'+esc(b.button_text||'DISCOVER PRASANN')+'"><button class="s" type="button" onclick="saveShopBanner('+d.id+')">स्लाइड '+d.id+' सेव करें</button></div>';}).join('');
+}
+async function saveShopBanner(id){
+ const file=$('banner-file-'+id)?.files?.[0];
+ try{const {data:old,error:readError}=await sb.from('home_banners').select('image_url').eq('id',id).maybeSingle();if(readError)throw readError;let image_url=old?.image_url||null;if(file)image_url=await up(file,'home');
+ const payload={id,kicker:$('banner-kicker-'+id).value.trim(),title:$('banner-title-'+id).value.trim(),description:$('banner-desc-'+id).value.trim(),button_text:$('banner-button-'+id).value.trim(),image_url,active:true,updated_at:new Date().toISOString()};
+ if(!payload.title)return msg('मुख्य शीर्षक भरें।',true);const {error}=await sb.from('home_banners').upsert(payload,{onConflict:'id'});if(error)throw error;msg('स्लाइड '+id+' सेव हो गई ✅');await loadShopBannersAdmin();
+ }catch(e){msg('बैनर सेव नहीं हुआ: '+(e.message||e),true);}
+}
+function loadCategoryImages(){
   const box=$('categoryImageList');if(!box||!sb)return;
   box.textContent='श्रेणियों की फोटो लोड हो रही हैं...';
   const {data,error}=await sb.from('category_images').select('category,image_url');
