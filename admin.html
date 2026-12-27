@@ -673,14 +673,9 @@ async function loadOrders(){
 }
 async function setOrderStatus(id,status){
   if(!['confirmed','rejected'].includes(status))return;
-  const chat=window.open('about:blank','_blank');
-  const {data,error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id).select('id,customer_name,customer_mobile').single();
-  if(error){if(chat)chat.close();return msg('Order status अपडेट नहीं हुआ: '+error.message,true);}
-  const mobile=String(data.customer_mobile||'').replace(/\D/g,''),waMobile=mobile.length===10?'91'+mobile:mobile;
-  const ref=String(data.id).slice(0,8).toUpperCase();
-  const message=status==='confirmed'?'Hello '+data.customer_name+', your PRASANN order #'+ref+' is confirmed. Thank you!':'Hello '+data.customer_name+', your PRASANN order #'+ref+' has been rejected. For help, please contact PRASANN.';
-  if(chat){chat.opener=null;chat.location.href='https://wa.me/'+waMobile+'?text='+encodeURIComponent(message);}
-  msg(status==='confirmed'?'Order confirmed. WhatsApp message तैयार है — Send दबाएँ।':'Order rejected. WhatsApp message तैयार है — Send दबाएँ।');
+  const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+  if(error)return msg('Order status अपडेट नहीं हुआ: '+error.message,true);
+  msg(status==='confirmed'?'Order Confirmed ✅ ग्राहक के Your Orders में स्टेटस अपडेट हो गया।':'Order Rejected. ग्राहक के Your Orders में स्टेटस अपडेट हो गया।');
   await loadOrders();
 }
 
