@@ -38,6 +38,14 @@ const T = {
     navAccount:'Account',
     saveProfile:'Save Profile',cancel:'Cancel',
     editProfile:'Edit Profile',
+    accountHello:'Welcome back,',accountOverview:'YOUR PRASANN ACCOUNT',accountDetails:'PROFILE DETAILS',accountMenu:'ACCOUNT SERVICES',
+    accountCart:'My Cart',accountCartDesc:'Review items saved in your cart',accountOrders:'Orders & Enquiries',accountOrdersDesc:'Ask PRASANN about an order or enquiry',
+    accountAddress:'Delivery Address',accountAddressDesc:'View or update your saved address',accountReviews:'Product Reviews',accountReviewsDesc:'Explore products and customer feedback',
+    accountSupport:'Help & Support',accountSupportDesc:'Chat with our customer support team',accountPrivacy:'Privacy Policy',accountPrivacyDesc:'How your details are used',
+    accountTerms:'Terms of Use',accountTermsDesc:'Important information about enquiries',accountLogout:'Log Out',accountLogoutDesc:'Sign out on this device',
+    accountGuestTitle:'Your PRASANN account',accountGuestText:'Register to view your profile and use account services.',accountRegister:'Register / Sign in',
+    accountLocalNote:'Your profile is currently saved only in this browser on this device. Order history and cross-device account sync are not enabled yet.',
+    accountNoOrders:'Orders are currently handled as WhatsApp enquiries. Contact PRASANN for an update.',logoutConfirm:'Are you sure you want to log out on this device?',
     saved:'Profile saved in this browser.',
     localProfileNote:'Profile changes are stored in this browser only. Secure login and cross-device sync need a backend.',
     added:'Added to cart',priceWait:'Price not confirmed',
@@ -81,6 +89,14 @@ const T = {
     navAccount:'अकाउंट',
     saveProfile:'प्रोफ़ाइल सेव करें',cancel:'रद्द करें',
     editProfile:'प्रोफ़ाइल एडिट करें',
+    accountHello:'वापसी पर स्वागत है,',accountOverview:'आपका PRASANN अकाउंट',accountDetails:'प्रोफ़ाइल की जानकारी',accountMenu:'अकाउंट सेवाएँ',
+    accountCart:'मेरा कार्ट',accountCartDesc:'कार्ट में सेव किए प्रोडक्ट देखें',accountOrders:'ऑर्डर और पूछताछ',accountOrdersDesc:'ऑर्डर या पूछताछ के बारे में प्रसन्न से बात करें',
+    accountAddress:'डिलीवरी पता',accountAddressDesc:'अपना सेव किया हुआ पता देखें या बदलें',accountReviews:'प्रोडक्ट रिव्यू',accountReviewsDesc:'प्रोडक्ट और ग्राहकों की राय देखें',
+    accountSupport:'मदद और सहायता',accountSupportDesc:'हमारी सहायता टीम से बात करें',accountPrivacy:'गोपनीयता नीति',accountPrivacyDesc:'आपकी जानकारी का उपयोग कैसे होता है',
+    accountTerms:'उपयोग की शर्तें',accountTermsDesc:'ऑर्डर पूछताछ से जुड़ी ज़रूरी जानकारी',accountLogout:'लॉग आउट',accountLogoutDesc:'इस डिवाइस से साइन आउट करें',
+    accountGuestTitle:'आपका PRASANN अकाउंट',accountGuestText:'अपनी प्रोफ़ाइल और अकाउंट सेवाओं के लिए रजिस्टर करें।',accountRegister:'रजिस्टर / साइन इन',
+    accountLocalNote:'आपकी प्रोफ़ाइल अभी केवल इसी डिवाइस के इस ब्राउज़र में सेव है। ऑर्डर हिस्ट्री और अलग-अलग डिवाइस पर अकाउंट सिंक अभी उपलब्ध नहीं हैं।',
+    accountNoOrders:'फिलहाल ऑर्डर WhatsApp पूछताछ के रूप में लिए जाते हैं। जानकारी के लिए प्रसन्न से संपर्क करें।',logoutConfirm:'क्या आप इस डिवाइस से लॉग आउट करना चाहते हैं?',
     saved:'प्रोफ़ाइल इस ब्राउज़र में सेव हो गई।',
     localProfileNote:'प्रोफ़ाइल केवल इसी ब्राउज़र में सेव होती है। सुरक्षित लॉगिन और दूसरे डिवाइस पर सिंक के लिए बैकएंड चाहिए।',
     added:'कार्ट में जोड़ दिया गया',priceWait:'कीमत की पुष्टि बाकी है',
@@ -936,24 +952,51 @@ function renderAccount() {
   const form = $('#accountForm');
   const box = $('#accountView');
   if (!form || !box) return;
-
   form.hidden = true;
 
   if (!user) {
-    box.innerHTML = `<p>${escapeHTML(t('accountMissing'))}</p>`;
+    box.innerHTML = `
+      <div class="account-wrap"><div class="account-guest">
+        <div class="account-guest-icon">♙</div>
+        <h3>${escapeHTML(t('accountGuestTitle'))}</h3>
+        <p>${escapeHTML(t('accountGuestText'))}</p>
+        <button type="button" class="btn" data-account-action="register">${escapeHTML(t('accountRegister'))}</button>
+      </div></div>`;
     return;
   }
 
+  const initial = (String(user.name || 'P').trim().charAt(0) || 'P').toUpperCase();
   box.innerHTML = `
-    <div class="item-card">
-      <h3>${escapeHTML(user.name)}</h3>
-      <p><b>${escapeHTML(t('mobile'))}:</b> ${escapeHTML(user.mobile)}</p>
-      <p><b>${escapeHTML(t('email'))}:</b> ${escapeHTML(user.email)}</p>
-      <p><b>${escapeHTML(t('addr'))}:</b><br>${escapeHTML(user.addr)}</p>
-      <button type="button" class="btn" id="editProfileBtn">${escapeHTML(t('editProfile'))}</button>
+    <div class="account-wrap">
+      <section class="account-top">
+        <p class="account-brandline">${escapeHTML(t('accountOverview'))}</p>
+        <div class="account-identity"><div class="account-avatar" aria-hidden="true">${escapeHTML(initial)}</div>
+          <div><p class="account-welcome">${escapeHTML(t('accountHello'))}</p><h3 class="account-name">${escapeHTML(user.name || '')}</h3></div>
+        </div>
+        <p class="account-tagline">PRASANN · Pure Taste ❤️ Pure Happiness</p>
+      </section>
+      <h3 class="account-section-label">${escapeHTML(t('accountDetails'))}</h3>
+      <section class="account-profile-card">
+        <div class="account-profile-line"><span class="account-profile-icon">☎</span><span class="account-profile-value">${escapeHTML(user.mobile || '')}</span></div>
+        <div class="account-profile-line"><span class="account-profile-icon">✉</span><span class="account-profile-value">${escapeHTML(user.email || '')}</span></div>
+        <div class="account-profile-line"><span class="account-profile-icon">⌖</span><span class="account-profile-value">${escapeHTML(user.addr || '')}</span></div>
+        <button type="button" class="btn account-edit-button" id="editProfileBtn">${escapeHTML(t('editProfile'))}</button>
+      </section>
+      <h3 class="account-section-label">${escapeHTML(t('accountMenu'))}</h3>
+      <div class="account-menu">
+        <button type="button" class="account-action" data-account-action="cart"><span class="account-action-icon">🛒</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountCart'))}</span><span class="account-action-desc">${escapeHTML(t('accountCartDesc'))}</span></span><span class="account-action-arrow">›</span></button>
+        <button type="button" class="account-action" data-account-action="orders"><span class="account-action-icon">▤</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountOrders'))}</span><span class="account-action-desc">${escapeHTML(t('accountOrdersDesc'))}</span></span><span class="account-action-arrow">›</span></button>
+        <button type="button" class="account-action" data-account-action="address"><span class="account-action-icon">⌖</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountAddress'))}</span><span class="account-action-desc">${escapeHTML(t('accountAddressDesc'))}</span></span><span class="account-action-arrow">›</span></button>
+        <button type="button" class="account-action" data-account-action="reviews"><span class="account-action-icon">★</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountReviews'))}</span><span class="account-action-desc">${escapeHTML(t('accountReviewsDesc'))}</span></span><span class="account-action-arrow">›</span></button>
+        <button type="button" class="account-action" data-account-action="support"><span class="account-action-icon">☏</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountSupport'))}</span><span class="account-action-desc">${escapeHTML(t('accountSupportDesc'))}</span></span><span class="account-action-arrow">›</span></button>
+        <button type="button" class="account-action" data-account-action="privacy"><span class="account-action-icon">♧</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountPrivacy'))}</span><span class="account-action-desc">${escapeHTML(t('accountPrivacyDesc'))}</span></span><span class="account-action-arrow">›</span></button>
+        <button type="button" class="account-action" data-account-action="terms"><span class="account-action-icon">▧</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountTerms'))}</span><span class="account-action-desc">${escapeHTML(t('accountTermsDesc'))}</span></span><span class="account-action-arrow">›</span></button>
+        <button type="button" class="account-action danger" data-account-action="logout"><span class="account-action-icon">↪</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountLogout'))}</span><span class="account-action-desc">${escapeHTML(t('accountLogoutDesc'))}</span></span><span class="account-action-arrow">›</span></button>
+      </div>
+      <p class="account-footnote">${escapeHTML(t('accountLocalNote'))}</p>
     </div>`;
-
-  $('#editProfileBtn').onclick = beginEdit;
+  const editButton = $('#editProfileBtn');
+  if (editButton) editButton.onclick = beginEdit;
 }
 
 function render() {
@@ -1203,6 +1246,50 @@ if (dest === 'home') {
 }
 return;
 } 
+    const accountAction = target.closest('[data-account-action]');
+    if (accountAction) {
+      const action = accountAction.dataset.accountAction;
+      if (action === 'cart') {
+        showPanel('cartPanel');
+      } else if (action === 'address' || action === 'profile') {
+        beginEdit();
+      } else if (action === 'register') {
+        closePanels();
+        const reg = $('#reg');
+        if (reg) reg.hidden = false;
+        const site = $('#site');
+        if (site) site.hidden = true;
+        window.scrollTo({top:0,behavior:'smooth'});
+      } else if (action === 'orders') {
+        const number = String(CFG.WHATSAPP || '918448047203').replace(/\D/g, '');
+        const message = encodeURIComponent('Hello PRASANN, I would like to ask about my order / enquiry.');
+        window.open('https://wa.me/' + number + '?text=' + message, '_blank', 'noopener');
+      } else if (action === 'reviews') {
+        closePanels();
+        const shopPage = $('#shopPage');
+        const homePage = $('#homePage');
+        if (homePage) homePage.hidden = true;
+        if (shopPage) shopPage.hidden = false;
+        document.querySelectorAll('[data-nav]').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === 'shop'));
+        const products = $('#prods');
+        if (products) products.scrollIntoView({behavior:'smooth',block:'start'});
+      } else if (action === 'support') {
+        const number = String(CFG.WHATSAPP || '918448047203').replace(/\D/g, '');
+        window.open('https://wa.me/' + number, '_blank', 'noopener');
+      } else if (action === 'privacy' || action === 'terms') {
+        const key = action === 'privacy' ? 'pdesc' : 'tdesc';
+        $('#modalT').textContent = t(key);
+        $('#modal').hidden = false;
+      } else if (action === 'logout') {
+        if (window.confirm(t('logoutConfirm'))) {
+          user = null;
+          saveStore(STORE.user, null);
+          window.location.reload();
+        }
+      }
+      return;
+    }
+
     if (target.closest('[data-close]')) {
       closePanels();
       return;
