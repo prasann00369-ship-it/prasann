@@ -4,6 +4,7 @@ const CATS = ['snacks', 'indian', 'south', 'fast', 'sweets'];
 let PRODUCTS = [];
 let STORIES = [];
 let PRODUCT_REVIEWS = [];
+let CATEGORY_IMAGES = {};
 
 const T = {
   en: {
@@ -814,6 +815,11 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') showStory(activeStoryIndex + 1);
   if (event.key === 'ArrowLeft') showStory(activeStoryIndex - 1);
 });
+async function loadCategoryImages() {
+  try { const rows = await supabaseGet('category_images','select=category,image_url'); CATEGORY_IMAGES = Object.fromEntries(rows.map(x=>[x.category,x.image_url])); }
+  catch(error) { console.warn('Category images unavailable:',error.message); CATEGORY_IMAGES = {}; }
+}
+
 function renderCategories() {
   const box = $('#cats');
   if (!box) return;
@@ -825,10 +831,11 @@ function renderCategories() {
       ? (lang === 'hi' ? 'सभी' : 'All')
       : CATN[lang][c];
     const mark = CATMARK[c] || '';
+    const image = c === 'all' ? '' : CATEGORY_IMAGES[c];
     return `
       <button type="button" class="category-tile" data-category="${c}"
         aria-pressed="${active}" aria-label="${escapeHTML(label)}">
-        <span class="category-mark">${mark}</span>
+        ${image ? `<img class="category-image" src="${escapeHTML(image)}" alt="" loading="lazy">` : `<span class="category-mark">${mark}</span>`}
         <span>${escapeHTML(label)}</span>
       </button>`;
   }).join('');
@@ -1604,6 +1611,7 @@ return;
   initShopBannerCarousel();
 
   if (configured) {
+    loadCategoryImages().then(renderCategories);
     loadProducts();
     loadStories();
   } else {
