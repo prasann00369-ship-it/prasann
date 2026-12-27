@@ -47,7 +47,7 @@ button.gray{background:#667085}
 button.l{background:transparent;border:1px solid white;margin:0}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
 .tabs button{flex:1;background:#e4e7ec;color:#222;margin:0}
-.tabs button.on{background:var(--g);color:white}
+.tabs button.on{background:var(--g);color:white}.order-card{border:1px solid #e5e0d5;border-radius:13px;padding:13px;margin:12px 0;background:#fffefa}.order-card-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.order-state{font-size:12px;font-weight:800;padding:5px 9px;border-radius:30px;background:#fff2dc;color:#855814}.order-state.confirmed{background:#e7f3e8;color:#23643b}.order-state.rejected{background:#fff0ed;color:#a13d32}.order-items{margin:10px 0;border-top:1px solid #eee}.order-item{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #eee;font-size:13px}.order-actions{display:flex;gap:8px;flex-wrap:wrap}.order-actions button{flex:1;min-width:120px}
 .hide{display:none!important}
 .note{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0}
 .section{
@@ -132,6 +132,7 @@ button.l{background:transparent;border:1px solid white;margin:0}
       <button id="t1" class="on" onclick="tab(1)">Products</button>
       <button id="t2" onclick="tab(2)">Home Content</button>
       <button id="t3" onclick="tab(3)">Reviews</button>
+      <button id="t4" onclick="tab(4)">Your Orders</button>
     </div>
 
     <div id="p1">
@@ -267,6 +268,7 @@ button.l{background:transparent;border:1px solid white;margin:0}
         <div id="reviewList">रिव्यू लोड हो रहे हैं...</div>
       </div>
     </div>
+    <div id="p4" class="hide"><div class="card"><h2>📦 Your Orders / ग्राहकों के ऑर्डर</h2><p class="note">ग्राहक Cart से WhatsApp पर ऑर्डर भेजेगा तो वह यहाँ सेव होगा। Confirm या Reject करने पर ग्राहक की वेबसाइट पर स्टेटस अपडेट होगा। WhatsApp पर जवाब भेजने के लिए खुले चैट में Send दबाएँ।</p><button type="button" class="s" onclick="loadOrders()">↻ Refresh Orders</button><div id="orderList">ऑर्डर लोड हो रहे हैं...</div></div></div>
   </div>
 </main>
 
@@ -299,13 +301,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
 }[c]));
 
 function tab(n){
-  $('p1').classList.toggle('hide',n!==1);
-  $('p2').classList.toggle('hide',n!==2);
-  $('p3').classList.toggle('hide',n!==3);
-  $('t1').className=n===1?'on':'';
-  $('t2').className=n===2?'on':'';
-  $('t3').className=n===3?'on':'';
-  if(n===3)loadReviews();
+  $('p1').classList.toggle('hide',n!==1);$('p2').classList.toggle('hide',n!==2);$('p3').classList.toggle('hide',n!==3);$('p4').classList.toggle('hide',n!==4);
+  $('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('t3').className=n===3?'on':'';$('t4').className=n===4?'on':'';
+  if(n===3)loadReviews();if(n===4)loadOrders();
 }
 
 function addPack(data={}){
@@ -517,7 +515,7 @@ async function enter(){
   $('app').classList.remove('hide');
   $('out').classList.remove('hide');
 
-  await Promise.all([loadP(),loadHomeContent(),loadReviews()]);
+  await Promise.all([loadP(),loadHomeContent(),loadReviews(),loadOrders()]);
 }
 
 async function logout(){
@@ -612,6 +610,33 @@ async function up(file,prefix){
   });
 
   return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+async function loadOrders(){
+  const box=$('orderList');if(!box||!sb)return;
+  box.textContent='ऑर्डर लोड हो रहे हैं...';
+  const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false});
+  if(error){box.textContent='Orders लोड नहीं हुए: '+error.message;return;}
+  if(!data||!data.length){box.textContent='अभी कोई ऑर्डर नहीं आया है।';return;}
+  box.innerHTML=data.map(o=>{
+    const status=o.status||'pending',label=status==='confirmed'?'Order Confirmed':status==='rejected'?'Order Rejected':'Pending';
+    const items=Array.isArray(o.items)?o.items:[];
+    const itemHtml=items.map(it=>'<div class="order-item"><span>'+esc(it.name)+' · '+esc(it.pack)+' × '+esc(it.quantity)+'</span><b>₹'+Number(it.line_total||0).toFixed(2)+'</b></div>').join('');
+    const date=o.created_at?new Date(o.created_at).toLocaleString('en-IN'):'';
+    return '<article class="order-card"><div class="order-card-head"><b>PRASANN · #'+esc(String(o.id).slice(0,8).toUpperCase())+'</b><span class="order-state '+status+'">'+label+'</span></div><p><b>'+esc(o.customer_name)+'</b><br>WhatsApp: '+esc(o.customer_mobile)+'<br>'+esc(o.customer_email||'')+'<br>'+esc(o.delivery_address)+'</p><div class="order-items">'+itemHtml+'</div><p><b>Total: ₹'+Number(o.total||0).toFixed(2)+'</b></p>'+(o.note?'<p class="note">Note: '+esc(o.note)+'</p>':'')+'<small class="note">'+esc(date)+'</small>'+(status==='pending'?'<div class="order-actions"><button class="s" onclick="setOrderStatus(\''+esc(o.id)+'\',\'confirmed\')">OK · Confirm Order</button><button class="d" onclick="setOrderStatus(\''+esc(o.id)+'\',\'rejected\')">NOT · Reject Order</button></div>':'')+'</article>';
+  }).join('');
+}
+async function setOrderStatus(id,status){
+  if(!['confirmed','rejected'].includes(status))return;
+  const chat=window.open('about:blank','_blank');
+  const {data,error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id).select('id,customer_name,customer_mobile').single();
+  if(error){if(chat)chat.close();return msg('Order status अपडेट नहीं हुआ: '+error.message,true);}
+  const mobile=String(data.customer_mobile||'').replace(/\D/g,''),waMobile=mobile.length===10?'91'+mobile:mobile;
+  const ref=String(data.id).slice(0,8).toUpperCase();
+  const message=status==='confirmed'?'Hello '+data.customer_name+', your PRASANN order #'+ref+' is confirmed. Thank you!':'Hello '+data.customer_name+', your PRASANN order #'+ref+' has been rejected. For help, please contact PRASANN.';
+  if(chat){chat.opener=null;chat.location.href='https://wa.me/'+waMobile+'?text='+encodeURIComponent(message);}
+  msg(status==='confirmed'?'Order confirmed. WhatsApp message तैयार है — Send दबाएँ।':'Order rejected. WhatsApp message तैयार है — Send दबाएँ।');
+  await loadOrders();
 }
 
 async function loadReviews(){
