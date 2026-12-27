@@ -610,16 +610,30 @@ async function up(file,prefix){
   return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
-async const DEFAULT_BANNERS=[
-{id:1,kicker:'PRASANN COLLECTION',title:'Pure Taste ❤️ Pure Happiness',description:'Everyday moments, made more delightful.',button_text:'EXPLORE THE COLLECTION'},
+const DEFAULT_BANNERS=[
+{id:1,kicker:'NEW & FEATURED',title:'PRASANN COLLECTION',description:'Explore our latest favourites and everyday delights.',button_text:'EXPLORE NOW'},
 {id:2,kicker:'MADE FOR YOUR MOMENTS',title:'हर सफर का साथी',description:'A little taste of happiness, wherever life takes you.',button_text:'DISCOVER PRASANN'},
-{id:3,kicker:'A TASTE TO REMEMBER',title:'Thoughtful taste. Beautiful moments.',description:'Explore the PRASANN range of snacks and favourites.',button_text:'SHOP PRASANN'}
+{id:3,kicker:'SPECIAL OFFER',title:'आज का खास ऑफर',description:'यहाँ अपना नया ऑफर और उसकी जानकारी लिखें।',button_text:'VIEW OFFER'},
+{id:4,kicker:'LIMITED TIME DEAL',title:'खास बचत, खास स्वाद',description:'अपने नए डिस्काउंट या डील की जानकारी यहाँ डालें।',button_text:'SHOP NOW'},
+{id:5,kicker:'JUST ARRIVED',title:'कुछ नया आया है!',description:'नए प्रोडक्ट या नए स्वाद को यहाँ दिखाएँ।',button_text:'EXPLORE'},
+{id:6,kicker:'PRASANN PICKS',title:'आपके लिए खास',description:'अपने ग्राहकों के लिए कोई खास अपडेट यहाँ साझा करें।',button_text:'SEE MORE'}
 ];
 async function loadShopBannersAdmin(){
  const box=$('bannerAdminList');if(!box||!sb)return;box.textContent='बैनर लोड हो रहे हैं...';
  const {data,error}=await sb.from('home_banners').select('*').order('id');if(error){box.textContent='लोड नहीं हुआ: '+error.message;return;}
  const rows=Object.fromEntries((data||[]).map(x=>[x.id,x]));
- box.innerHTML=DEFAULT_BANNERS.map(d=>{const b=rows[d.id]||d;return '<div class="section"><div class="section-head"><h3>स्लाइड '+d.id+'</h3></div><div class="row">'+(b.image_url?'<img src="'+esc(b.image_url)+'" alt="">':'<div class="ph">No Image</div>')+'<div class="info"><b>'+(b.image_url?'मौजूदा फोटो':'अभी फोटो नहीं लगी')+'</b><small>नई ऑफर/बैनर फोटो चुनें</small></div></div><label>बैनर फोटो / Offer Image</label><input type="file" accept="image/*" id="banner-file-'+d.id+'"><label>ऊपर छोटी लाइन / Kicker</label><input id="banner-kicker-'+d.id+'" maxlength="70" value="'+esc(b.kicker||'')+'"><label>मुख्य शीर्षक / Offer Title</label><input id="banner-title-'+d.id+'" maxlength="100" value="'+esc(b.title||'')+'"><label>ऑफर की जानकारी / Description</label><textarea id="banner-desc-'+d.id+'" rows="2" maxlength="220">'+esc(b.description||'')+'</textarea><label>बटन पर लिखा टेक्स्ट</label><input id="banner-button-'+d.id+'" maxlength="45" value="'+esc(b.button_text||'DISCOVER PRASANN')+'"><button class="s" type="button" onclick="saveShopBanner('+d.id+')">स्लाइड '+d.id+' सेव करें</button></div>';}).join('');
+ box.innerHTML=DEFAULT_BANNERS.map(d=>{
+  const b=rows[d.id]||d;
+  return '<div class="section"><div class="section-head"><h3>स्लाइड '+d.id+' / 6</h3></div>'+
+   '<div class="row">'+(b.image_url?'<img src="'+esc(b.image_url)+'" alt="">':'<div class="ph">No Image</div>')+
+   '<div class="info"><b>'+(b.image_url?'मौजूदा फोटो':'अभी फोटो नहीं लगी')+'</b><small>नई ऑफर/अपडेट फोटो चुनें</small></div></div>'+
+   '<label>बैनर फोटो / Offer Image</label><input type="file" accept="image/*" id="banner-file-'+d.id+'">'+
+   '<label>ऊपर छोटी लाइन / Kicker</label><input id="banner-kicker-'+d.id+'" maxlength="70" value="'+esc(b.kicker||'')+'">'+
+   '<label>मुख्य शीर्षक / Offer Title</label><input id="banner-title-'+d.id+'" maxlength="100" value="'+esc(b.title||'')+'">'+
+   '<label>ऑफर / अपडेट की जानकारी</label><textarea id="banner-desc-'+d.id+'" rows="2" maxlength="220">'+esc(b.description||'')+'</textarea>'+
+   '<label>बटन पर लिखा टेक्स्ट</label><input id="banner-button-'+d.id+'" maxlength="45" value="'+esc(b.button_text||'DISCOVER PRASANN')+'">'+
+   '<button class="s" type="button" onclick="saveShopBanner('+d.id+')">स्लाइड '+d.id+' सेव करें</button></div>';
+ }).join('');
 }
 async function saveShopBanner(id){
  const file=$('banner-file-'+id)?.files?.[0];
