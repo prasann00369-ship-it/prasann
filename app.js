@@ -1018,6 +1018,9 @@ function renderAccount() {
     return;
   }
 
+  const supportDigits = String(CFG.WHATSAPP || '918448047203').replace(/\D/g, '');
+  const supportDisplay = supportDigits.length === 12 && supportDigits.startsWith('91') ? '+91 ' + supportDigits.slice(2) : '+' + supportDigits;
+  const supportUrl = 'https://wa.me/' + supportDigits;
   const initial = (String(user.name || 'P').trim().charAt(0) || 'P').toUpperCase();
   box.innerHTML = `
     <div class="account-wrap">
@@ -1046,6 +1049,12 @@ function renderAccount() {
         <button type="button" class="account-action" data-account-action="terms"><span class="account-action-icon">▧</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountTerms'))}</span><span class="account-action-desc">${escapeHTML(t('accountTermsDesc'))}</span></span><span class="account-action-arrow">›</span></button>
         <button type="button" class="account-action danger" data-account-action="logout"><span class="account-action-icon">↪</span><span class="account-action-copy"><span class="account-action-title">${escapeHTML(t('accountLogout'))}</span><span class="account-action-desc">${escapeHTML(t('accountLogoutDesc'))}</span></span><span class="account-action-arrow">›</span></button>
       </div>
+      <section class="account-support-card">
+        <h3>${escapeHTML(t('accountSupport'))}</h3>
+        <p>${lang==='hi'?'सहायता के लिए WhatsApp पर संपर्क करें।':'Contact PRASANN on WhatsApp for help.'}</p>
+        <a class="account-support-number" href="${supportUrl}" target="_blank" rel="noopener"><span>${escapeHTML(supportDisplay)}</span><span>↗</span></a>
+        <a class="account-support-chat" href="${supportUrl}" target="_blank" rel="noopener">${lang==='hi'?'WhatsApp पर चैट करें':'Chat on WhatsApp'}</a>
+      </section>
       <section id="customerOrdersBox" class="customer-orders"><div class="customer-orders-heading"><h3>${escapeHTML(t('accountOrders'))}</h3><button type="button" class="customer-order-refresh" id="refreshCustomerOrders">↻ ${lang==='hi'?'रिफ्रेश':'Refresh'}</button></div><div id="customerOrdersList" class="customer-orders-list"></div></section>
       <p class="account-footnote">${escapeHTML(t('accountLocalNote'))}</p>
     </div>`;
