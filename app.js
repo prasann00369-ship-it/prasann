@@ -473,18 +473,15 @@ async function loadProductReviews() {
 }
 function renderProductReviews(productId) {
   const reviews = PRODUCT_REVIEWS.filter(r => String(r.product_id) === String(productId));
-  const avg = reviews.length ? reviews.reduce((sum,r)=>sum+Number(r.rating||0),0)/reviews.length : 0;
-  const stars = avg ? '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg)) : '☆☆☆☆☆';
+  const stars = '★★★★★';
   const entries = reviews.slice(0,5).map(r => `
     <div class="review-entry">
       <span class="premium-stars">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span>
     </div>`).join('');
   return `
     <details class="product-reviews">
-      <summary>
-        <b>${escapeHTML(lang === 'hi' ? 'रेटिंग और रिव्यू' : 'Ratings & Reviews')}</b>
-        <span class="premium-stars">${stars}</span>
-        <span>${reviews.length ? avg.toFixed(1)+' / 5 · '+reviews.length : escapeHTML(t('noReviews'))}</span>
+      <summary aria-label="Product rating">
+        <span class="premium-stars" aria-label="5 stars">${stars}</span>
       </summary>
       <div class="review-box">
         <div class="review-summary"><b>${escapeHTML(t('ratingLabel'))}</b></div><h4 class="write-review-heading">${escapeHTML(t('writeReview'))}</h4>
