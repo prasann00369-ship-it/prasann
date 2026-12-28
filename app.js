@@ -472,30 +472,10 @@ async function loadProductReviews() {
   }
 }
 function renderProductReviews(productId) {
-  const reviews = PRODUCT_REVIEWS.filter(r => String(r.product_id) === String(productId));
-  const stars = '★★★★★';
-  const entries = reviews.slice(0,5).map(r => `
-    <div class="review-entry">
-      <span class="premium-stars">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span>
-    </div>`).join('');
   return `
-    <details class="product-reviews">
-      <summary aria-label="Product rating">
-        <span class="premium-stars" aria-label="5 stars">${stars}</span>
-      </summary>
-      <div class="review-box">
-        <div class="review-summary"><b>${escapeHTML(t('ratingLabel'))}</b></div><h4 class="write-review-heading">${escapeHTML(t('writeReview'))}</h4>
-        ${entries}
-        <form class="review-form" data-review-form data-product-id="${escapeHTML(productId)}">
-          <p>${escapeHTML(t('reviewRating'))}</p>
-          <div class="star-picker" role="radiogroup" aria-label="Choose rating">
-            ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" required><span aria-hidden="true">★</span></label>`).join('')}
-          </div>
-          <p class="small" data-review-message aria-live="polite"></p>
-          <button class="btn" type="submit">${escapeHTML(t('submitReview'))}</button>
-        </form>
-      </div>
-    </details>`;
+    <div class="product-reviews" aria-label="5 star rating">
+      <span class="premium-stars" aria-label="5 stars">★★★★★</span>
+    </div>`;
 }
 async function loadProducts() {
   try {
